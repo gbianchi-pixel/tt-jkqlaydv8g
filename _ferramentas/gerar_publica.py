@@ -65,7 +65,7 @@ def transformar(s, restritos, nota, titulo='', h1='', subtitulo='', miniaturas=(
     if nota:
         rep("</div></footer>", " " + nota + "</div></footer>")
     if titulo:
-        rep("<title>Tarmatambo en imágenes</title>", f"<title>{titulo}</title>")
+        rep("<title>Tarmatambo en imágenes</title>", f"<title>{titulo}</title>\n<meta name=\"robots\" content=\"noindex, nofollow, noarchive, noimageindex\">")  # fora dos buscadores (2026-12-11)
     if h1:
         rep("<h1>Tarmatambo<br>en imágenes</h1>", f"<h1>{h1}</h1>")
     if subtitulo:
