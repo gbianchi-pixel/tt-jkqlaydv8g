@@ -4,11 +4,10 @@ A função deste repositório é acadêmica: um recurso eticamente referenciado 
 trabalho com a comunidade de Tarmatambo. Cada imagem leva referência e link à fonte.
 
 Este repositório publica, pelo GitHub Pages, a versão pública da página
-"Tarmatambo en imágenes": https://gbianchi-pixel.github.io/tt-jkqlaydv8g/
+"Tarmatambo en imágenes": https://gbianchi-pixel.github.io/tarmatambo/
 
-Desde 2026-12-11 o link é aberto mas temporário: endereço difícil de adivinhar
-(o antigo, /tarmatambo/, deixou de valer) e `noindex` na página, para ficar fora
-dos buscadores. Não divulgar o endereço; para tirar do ar, tornar o repositório privado.
+Desde 2026-12-11 a página leva `noindex` (fora dos buscadores); o link segue aberto
+para quem o tiver. Para tirar do ar, tornar o repositório privado.
 
 A fonte é a página completa, um artefato privado do Claude:
 https://claude.ai/code/artifact/53a85a48-a0fc-4461-b462-04105c0503a3
