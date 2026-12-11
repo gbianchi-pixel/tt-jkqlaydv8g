@@ -6,6 +6,5 @@
     const fs=P.map(p=>[(FIGS||[]).find(x=>x.id===p[0]),p]).filter(x=>x[0]);
     if(!fs.length){el.innerHTML='';return}
     el.innerHTML='<figure class="pt-fig pt-show">'+fs.map(([f,p],k)=>{const s=figSrc(f);return '<div class="pt-sl'+(k?'':' on')+'"><button type="button" data-pt-fig="'+esc(f.id)+'" aria-label="'+esc(f.titulo)+'">'+TT.th(f,s)+'<img src="'+esc(s)+'" alt="'+esc(f.titulo)+'" onerror="this.remove()"></button><figcaption><b>'+p[1]+'</b> '+esc(L3(p[2]))+'<span class="pt-cred">'+esc(f.citacao||'')+(f.licenca?' '+esc(f.licenca)+'.':'')+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(L3({pt:'Ver na origem',es:'Ver en el origen',en:'View at source'}))+' ↗</a>':'')+'</span></figcaption></div>'}).join('')+'</figure>';
-    clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl');let k=0,pausa=false;
-    el.onmouseenter=()=>pausa=true;el.onmouseleave=()=>pausa=false;
-    if(sl.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)window.__ptT=setInterval(()=>{const v=document.getElementById('v-portada');if(pausa||(v&&v.hidden))return;sl[k].classList.remove('on');k=(k+1)%sl.length;sl[k].classList.add('on')},6000)}
+    clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl');let k=0;
+    if(sl.length>1)window.__ptT=setInterval(()=>{const v=document.getElementById('v-portada');if(v&&v.hidden)return;sl[k].classList.remove('on');k=(k+1)%sl.length;sl[k].classList.add('on')},6000)}

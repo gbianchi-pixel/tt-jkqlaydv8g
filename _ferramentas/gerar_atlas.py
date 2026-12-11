@@ -142,7 +142,7 @@ def main():
          '<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">'
          # miniaturas não se ampliam no visualizador
          '<style>[hidden]:not([hidden=until-found i]){display:none!important}'  # regra que o runtime do claude.ai injeta
-         '.pt-show{display:grid}.pt-show>.pt-sl{grid-area:1/1;opacity:0;transition:opacity .9s;pointer-events:none}.pt-show>.pt-sl.on{opacity:1;pointer-events:auto}'
+         '.pt-show{display:grid}.pt-show>.pt-sl{grid-area:1/1;opacity:0;transition:opacity .9s;pointer-events:none}.pt-show>.pt-sl.on{opacity:1;pointer-events:auto}@media (prefers-reduced-motion: reduce){.pt-show>.pt-sl{transition:none}}'
          'img[src^="mini/"]{max-width:360px!important;max-height:360px!important;'
          'width:auto!important;height:auto!important;image-rendering:auto}</style>\n' + s)
     (REPO / 'index.html').write_text(s, encoding='utf8')
