@@ -14,7 +14,8 @@ Uso (rodar com ~/.venvs/office/bin/python):
 --assets    JSON {id do asset: caminho local da imagem}
 --ordem     JSON {id da figura: {campo: valor}} com correções do banco ao vivo
 
-Regras (combinadas com Guilherme em 2026-12-11, "filtrar como a galeria"):
+Padrão (pedido de Guilherme, 2026-12-11): cópia integral, igual ao atlas no claude.ai.
+Com --filtrar, valem as regras abaixo (versão "como a galeria", também de 2026-12-11):
 - acervos de restritos.json, Flickr/YouTube com todos os direitos reservados e
   o trabalho estudantil do Scribd: só miniatura (360 px), com link para a fonte;
 - fora: fotos marcadas "não publicar sem consulta", contexto funerário a
@@ -62,7 +63,15 @@ def main():
     ap.add_argument('--arquivos', required=True)
     ap.add_argument('--assets', required=True)
     ap.add_argument('--ordem')
+    ap.add_argument('--limpar', action='store_true', help='só tirar notas internas (caminhos locais, e-mails); visual igual ao claude.ai')
+    ap.add_argument('--filtrar', action='store_true', help='aplicar as restrições (padrão: cópia integral, igual ao claude.ai)')
     a = ap.parse_args()
+    global EXCLUIR, REFS_FORA, limpa, restrita
+    if not a.filtrar:
+        EXCLUIR, REFS_FORA = set(), set()
+        if not a.limpar:
+            limpa = lambda t: t
+        restrita = lambda fid, f: False
     atlas = Path(a.atlas).expanduser()
     s = (atlas / 'out_rev/atlas.html').read_text(encoding='utf8')
     arquivos = json.loads(Path(a.arquivos).read_text())
@@ -82,7 +91,7 @@ def main():
         if fid in EXCLUIR:
             nfora += 1
             continue
-        f = {k: limpa(v) for k, v in f.items() if k != 'arquivo_original'}
+        f = {k: limpa(v) for k, v in f.items() if not ((a.filtrar or a.limpar) and k == 'arquivo_original')}
         f.update(ordem.get(fid, {}))
         if f.get('asset'):
             src = Path(assets[f['asset']])
@@ -110,14 +119,17 @@ def main():
     js = json.dumps(snap, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     s = s[:i] + js + s[fim:]
 
-    # portada: a foto de entrada (Reichlen 6620) não vai a público; entra Uhle 687 (IAI)
-    n = s.count("'reichlen_6620'") + s.count('data-pt-fig="reichlen_6620"')
-    s = s.replace("x.id==='reichlen_6620'", "x.id==='uhle_687'").replace('data-pt-fig="reichlen_6620"', 'data-pt-fig="uhle_687"')
-    s = s.replace('<b>c. 1951</b> ', '<b>1899</b> ')
-    s = s.replace("{pt:'Henry Reichlen: canal de pedra ao lado do caminho calçado',es:'Henry Reichlen: canal de piedra junto al camino empedrado',en:'Henry Reichlen: stone-lined canal beside the paved road'}",
-                  "{pt:'Max Uhle: o vale, a encosta em terraços e as ruínas',es:'Max Uhle: el valle, la ladera en terrazas y las ruinas',en:'Max Uhle: the valley, the terraced slope and the ruins'}")
-    assert "'reichlen_6620'" not in s.replace('"reichlen_6620"', ''), 'portada ainda aponta para Reichlen 6620'
+    if a.filtrar:
+      # portada: a foto de entrada (Reichlen 6620) não vai a público; entra Uhle 687 (IAI)
+      n = s.count("'reichlen_6620'") + s.count('data-pt-fig="reichlen_6620"')
+      s = s.replace("x.id==='reichlen_6620'", "x.id==='uhle_687'").replace('data-pt-fig="reichlen_6620"', 'data-pt-fig="uhle_687"')
+      s = s.replace('<b>c. 1951</b> ', '<b>1899</b> ')
+      s = s.replace("{pt:'Henry Reichlen: canal de pedra ao lado do caminho calçado',es:'Henry Reichlen: canal de piedra junto al camino empedrado',en:'Henry Reichlen: stone-lined canal beside the paved road'}",
+                    "{pt:'Max Uhle: o vale, a encosta em terraços e as ruínas',es:'Max Uhle: el valle, la ladera en terrazas y las ruinas',en:'Max Uhle: the valley, the terraced slope and the ruins'}")
+      assert "'reichlen_6620'" not in s.replace('"reichlen_6620"', ''), 'portada ainda aponta para Reichlen 6620'
 
+    else:
+        n = 0
     # fora dos buscadores
     # a página do claude.ai não traz <head> nem charset (o servidor manda no cabeçalho)
     s = ('<!doctype html><meta charset="utf-8">'
