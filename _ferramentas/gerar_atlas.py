@@ -131,7 +131,7 @@ def main():
 
     else:
         n = 0
-    if not a.sem_slides and not a.filtrar:
+    if not a.sem_slides and not a.filtrar and 'pt-show' not in s:  # o atlas já traz a rotação desde 2026-12-11
         novo = (Path(__file__).parent / 'portada_slides.js').read_text(encoding='utf8').rstrip('\n') + '\n'
         s, k = re.subn(r'  function parPortada\(\)\{.*?\n.*?\n', lambda m: novo, s)
         assert k == 3, f'parPortada encontrada {k} vezes'

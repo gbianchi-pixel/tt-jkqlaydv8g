@@ -1178,6 +1178,17 @@ header .hd-autor abbr{text-decoration:none}
 header .hd-autor{font-size:12.5px}
 @media (max-width:760px){header .hd-autor{font-size:11.5px}}
 
+/* portada: três fotos alternando com botões (2026-12-11) */
+.pt-show{display:grid}
+.pt-show>.pt-sl{grid-area:1/1;opacity:0;transition:opacity .9s;pointer-events:none;display:grid;gap:8px;align-content:start}
+.pt-show>.pt-sl.on{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.pt-show>.pt-sl{transition:none}}
+.pt-nav{display:flex;align-items:center;gap:10px;margin-top:6px}
+.pt-nav button{width:36px;height:36px;border:1px solid var(--tinta);background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer;border-radius:2px}
+.pt-nav button:hover,.pt-nav button:focus-visible{background:var(--soft)}
+.pt-cnt{font-size:.85em;opacity:.75;font-variant-numeric:tabular-nums}
+.pt-show>.pt-sl.cor img,.pt-show>.pt-sl.cor .tt-sp{filter:none!important}
+
 </style><template id="tt-b-es"><div class="page">
   <a class="pular" href="#conteudo">Saltar al contenido</a>
   <nav class="top" aria-label="Hojas del atlas">
@@ -2596,15 +2607,20 @@ const CARTA=(function(){
       await dl.save({filename:'tarmatambo_base.json',data:JSON.stringify(out)});st.textContent='ok'}catch(e){st.textContent=e&&e.code==='declined'?'cancelado':'erro ('+(e&&e.code||e)+')'}}}
   /* ---------- portada: foto fixa de entrada (Reichlen, c. 1951) ---------- */
   function parPortada(){const el=document.getElementById('pt-par');if(!el)return;
-    /* teste (2026-12-11): três fotos da portada alternando — Reichlen c. 1951, Uhle 1899, Bianchi 2025 */
+    /* portada: cinco fotos alternando (Reichlen c. 1951, Uhle 1899, Sessarego 1946, Matos c. 1995, Bianchi 2025 em cor), 6 s cada, com botões anterior/seguinte (2026-12-11) */
     const P=[['reichlen_6620','c. 1951',{pt:'Henry Reichlen: mulheres lavando roupa no canal ao lado do caminho calçado',es:'Henry Reichlen: mujeres lavando ropa en el canal junto al camino empedrado',en:'Henry Reichlen: women washing clothes in the canal beside the paved road'}],
       ['uhle_687','1899',{pt:'Max Uhle: o vale, a encosta em terraços e as ruínas',es:'Max Uhle: el valle, la ladera en terrazas y las ruinas',en:'Max Uhle: the valley, the terraced slope and the ruins'}],
-      ['campo2025_211','2025',{pt:'Guilherme Bianchi: o vale e o povoado, para o norte',es:'Guilherme Bianchi: el valle y el pueblo, hacia el norte',en:'Guilherme Bianchi: the valley and the village, looking north'}]];
+      ['sessarego_1028','1946',{pt:'Rómulo Sessarego: os andenes de Tarmatambo',es:'Rómulo Sessarego: los andenes de Tarmatambo',en:'Rómulo Sessarego: the terraces of Tarmatambo'}],
+      ['matos2002_fig5_foto2','c. 1995',{pt:'Ramiro Matos: recinto de dois pisos no bairro de Cuchucancha',es:'Ramiro Matos: recinto de dos pisos en el barrio de Cuchucancha',en:'Ramiro Matos: two-storey enclosure in the Cuchucancha quarter'}],
+      ['campo2025_211','2025',{pt:'Guilherme Bianchi: o vale e o povoado, para o norte',es:'Guilherme Bianchi: el valle y el pueblo, hacia el norte',en:'Guilherme Bianchi: the valley and the village, looking north'},1]];
     const fs=P.map(p=>[(FIGS||[]).find(x=>x.id===p[0]),p]).filter(x=>x[0]);
     if(!fs.length){el.innerHTML='';return}
-    el.innerHTML='<figure class="pt-fig pt-show">'+fs.map(([f,p],k)=>{const s=figSrc(f);return '<div class="pt-sl'+(k?'':' on')+'"><button type="button" data-pt-fig="'+esc(f.id)+'" aria-label="'+esc(f.titulo)+'">'+TT.th(f,s)+'<img src="'+esc(s)+'" alt="'+esc(f.titulo)+'" onerror="this.remove()"></button><figcaption><b>'+p[1]+'</b> '+esc(L3(p[2]))+'<span class="pt-cred">'+esc(f.citacao||'')+(f.licenca?' '+esc(f.licenca)+'.':'')+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(L3({pt:'Ver na origem',es:'Ver en el origen',en:'View at source'}))+' ↗</a>':'')+'</span></figcaption></div>'}).join('')+'</figure>';
-    clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl');let k=0;
-    if(sl.length>1)window.__ptT=setInterval(()=>{const v=document.getElementById('v-portada');if(v&&v.hidden)return;sl[k].classList.remove('on');k=(k+1)%sl.length;sl[k].classList.add('on')},6000)}
+    el.innerHTML='<figure class="pt-fig pt-show">'+fs.map(([f,p],k)=>{const s=figSrc(f);return '<div class="pt-sl'+(k?'':' on')+(p[3]?' cor':'')+'"><button type="button" data-pt-fig="'+esc(f.id)+'" aria-label="'+esc(f.titulo)+'">'+TT.th(f,s)+'<img src="'+esc(s)+'" alt="'+esc(f.titulo)+'" onerror="this.remove()"></button><figcaption><b>'+p[1]+'</b> '+esc(L3(p[2]))+'<span class="pt-cred">'+esc(f.citacao||'')+(f.licenca?' '+esc(f.licenca)+'.':'')+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(L3({pt:'Ver na origem',es:'Ver en el origen',en:'View at source'}))+' ↗</a>':'')+'</span></figcaption></div>'}).join('')+'</figure>'
+      +(fs.length>1?'<div class="pt-nav"><button type="button" class="pt-ant" aria-label="'+esc(L3({pt:'Foto anterior',es:'Foto anterior',en:'Previous photo'}))+'">‹</button><span class="pt-cnt" aria-live="polite">1 / '+fs.length+'</span><button type="button" class="pt-seg" aria-label="'+esc(L3({pt:'Foto seguinte',es:'Foto siguiente',en:'Next photo'}))+'">›</button></div>':'');
+    clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl'),cnt=el.querySelector('.pt-cnt');let k=0;if(sl.length<2)return;
+    const vai=n=>{sl[k].classList.remove('on');k=(n+sl.length)%sl.length;sl[k].classList.add('on');cnt.textContent=(k+1)+' / '+sl.length};
+    const roda=()=>{clearInterval(window.__ptT);window.__ptT=setInterval(()=>{const v=document.getElementById('v-portada');if(v&&v.hidden)return;vai(k+1)},6000)};
+    el.querySelector('.pt-ant').onclick=()=>{vai(k-1);roda()};el.querySelector('.pt-seg').onclick=()=>{vai(k+1);roda()};roda()}
   let PSM=null;
   function satPortada(){const el=document.getElementById('pt-sat');if(!el)return;if(PSM){PSM.remove();PSM=null}
     PSM=L.map(el,{attributionControl:false,zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false});
@@ -3527,15 +3543,20 @@ const CARTA=(function(){
       await dl.save({filename:'tarmatambo_base.json',data:JSON.stringify(out)});st.textContent='ok'}catch(e){st.textContent=e&&e.code==='declined'?'cancelado':'erro ('+(e&&e.code||e)+')'}}}
   /* ---------- portada: foto fixa de entrada (Reichlen, c. 1951) ---------- */
   function parPortada(){const el=document.getElementById('pt-par');if(!el)return;
-    /* teste (2026-12-11): três fotos da portada alternando — Reichlen c. 1951, Uhle 1899, Bianchi 2025 */
+    /* portada: cinco fotos alternando (Reichlen c. 1951, Uhle 1899, Sessarego 1946, Matos c. 1995, Bianchi 2025 em cor), 6 s cada, com botões anterior/seguinte (2026-12-11) */
     const P=[['reichlen_6620','c. 1951',{pt:'Henry Reichlen: mulheres lavando roupa no canal ao lado do caminho calçado',es:'Henry Reichlen: mujeres lavando ropa en el canal junto al camino empedrado',en:'Henry Reichlen: women washing clothes in the canal beside the paved road'}],
       ['uhle_687','1899',{pt:'Max Uhle: o vale, a encosta em terraços e as ruínas',es:'Max Uhle: el valle, la ladera en terrazas y las ruinas',en:'Max Uhle: the valley, the terraced slope and the ruins'}],
-      ['campo2025_211','2025',{pt:'Guilherme Bianchi: o vale e o povoado, para o norte',es:'Guilherme Bianchi: el valle y el pueblo, hacia el norte',en:'Guilherme Bianchi: the valley and the village, looking north'}]];
+      ['sessarego_1028','1946',{pt:'Rómulo Sessarego: os andenes de Tarmatambo',es:'Rómulo Sessarego: los andenes de Tarmatambo',en:'Rómulo Sessarego: the terraces of Tarmatambo'}],
+      ['matos2002_fig5_foto2','c. 1995',{pt:'Ramiro Matos: recinto de dois pisos no bairro de Cuchucancha',es:'Ramiro Matos: recinto de dos pisos en el barrio de Cuchucancha',en:'Ramiro Matos: two-storey enclosure in the Cuchucancha quarter'}],
+      ['campo2025_211','2025',{pt:'Guilherme Bianchi: o vale e o povoado, para o norte',es:'Guilherme Bianchi: el valle y el pueblo, hacia el norte',en:'Guilherme Bianchi: the valley and the village, looking north'},1]];
     const fs=P.map(p=>[(FIGS||[]).find(x=>x.id===p[0]),p]).filter(x=>x[0]);
     if(!fs.length){el.innerHTML='';return}
-    el.innerHTML='<figure class="pt-fig pt-show">'+fs.map(([f,p],k)=>{const s=figSrc(f);return '<div class="pt-sl'+(k?'':' on')+'"><button type="button" data-pt-fig="'+esc(f.id)+'" aria-label="'+esc(f.titulo)+'">'+TT.th(f,s)+'<img src="'+esc(s)+'" alt="'+esc(f.titulo)+'" onerror="this.remove()"></button><figcaption><b>'+p[1]+'</b> '+esc(L3(p[2]))+'<span class="pt-cred">'+esc(f.citacao||'')+(f.licenca?' '+esc(f.licenca)+'.':'')+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(L3({pt:'Ver na origem',es:'Ver en el origen',en:'View at source'}))+' ↗</a>':'')+'</span></figcaption></div>'}).join('')+'</figure>';
-    clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl');let k=0;
-    if(sl.length>1)window.__ptT=setInterval(()=>{const v=document.getElementById('v-portada');if(v&&v.hidden)return;sl[k].classList.remove('on');k=(k+1)%sl.length;sl[k].classList.add('on')},6000)}
+    el.innerHTML='<figure class="pt-fig pt-show">'+fs.map(([f,p],k)=>{const s=figSrc(f);return '<div class="pt-sl'+(k?'':' on')+(p[3]?' cor':'')+'"><button type="button" data-pt-fig="'+esc(f.id)+'" aria-label="'+esc(f.titulo)+'">'+TT.th(f,s)+'<img src="'+esc(s)+'" alt="'+esc(f.titulo)+'" onerror="this.remove()"></button><figcaption><b>'+p[1]+'</b> '+esc(L3(p[2]))+'<span class="pt-cred">'+esc(f.citacao||'')+(f.licenca?' '+esc(f.licenca)+'.':'')+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(L3({pt:'Ver na origem',es:'Ver en el origen',en:'View at source'}))+' ↗</a>':'')+'</span></figcaption></div>'}).join('')+'</figure>'
+      +(fs.length>1?'<div class="pt-nav"><button type="button" class="pt-ant" aria-label="'+esc(L3({pt:'Foto anterior',es:'Foto anterior',en:'Previous photo'}))+'">‹</button><span class="pt-cnt" aria-live="polite">1 / '+fs.length+'</span><button type="button" class="pt-seg" aria-label="'+esc(L3({pt:'Foto seguinte',es:'Foto siguiente',en:'Next photo'}))+'">›</button></div>':'');
+    clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl'),cnt=el.querySelector('.pt-cnt');let k=0;if(sl.length<2)return;
+    const vai=n=>{sl[k].classList.remove('on');k=(n+sl.length)%sl.length;sl[k].classList.add('on');cnt.textContent=(k+1)+' / '+sl.length};
+    const roda=()=>{clearInterval(window.__ptT);window.__ptT=setInterval(()=>{const v=document.getElementById('v-portada');if(v&&v.hidden)return;vai(k+1)},6000)};
+    el.querySelector('.pt-ant').onclick=()=>{vai(k-1);roda()};el.querySelector('.pt-seg').onclick=()=>{vai(k+1);roda()};roda()}
   let PSM=null;
   function satPortada(){const el=document.getElementById('pt-sat');if(!el)return;if(PSM){PSM.remove();PSM=null}
     PSM=L.map(el,{attributionControl:false,zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false});
@@ -4458,15 +4479,20 @@ const CARTA=(function(){
       await dl.save({filename:'tarmatambo_base.json',data:JSON.stringify(out)});st.textContent='ok'}catch(e){st.textContent=e&&e.code==='declined'?'cancelado':'erro ('+(e&&e.code||e)+')'}}}
   /* ---------- portada: foto fixa de entrada (Reichlen, c. 1951) ---------- */
   function parPortada(){const el=document.getElementById('pt-par');if(!el)return;
-    /* teste (2026-12-11): três fotos da portada alternando — Reichlen c. 1951, Uhle 1899, Bianchi 2025 */
+    /* portada: cinco fotos alternando (Reichlen c. 1951, Uhle 1899, Sessarego 1946, Matos c. 1995, Bianchi 2025 em cor), 6 s cada, com botões anterior/seguinte (2026-12-11) */
     const P=[['reichlen_6620','c. 1951',{pt:'Henry Reichlen: mulheres lavando roupa no canal ao lado do caminho calçado',es:'Henry Reichlen: mujeres lavando ropa en el canal junto al camino empedrado',en:'Henry Reichlen: women washing clothes in the canal beside the paved road'}],
       ['uhle_687','1899',{pt:'Max Uhle: o vale, a encosta em terraços e as ruínas',es:'Max Uhle: el valle, la ladera en terrazas y las ruinas',en:'Max Uhle: the valley, the terraced slope and the ruins'}],
-      ['campo2025_211','2025',{pt:'Guilherme Bianchi: o vale e o povoado, para o norte',es:'Guilherme Bianchi: el valle y el pueblo, hacia el norte',en:'Guilherme Bianchi: the valley and the village, looking north'}]];
+      ['sessarego_1028','1946',{pt:'Rómulo Sessarego: os andenes de Tarmatambo',es:'Rómulo Sessarego: los andenes de Tarmatambo',en:'Rómulo Sessarego: the terraces of Tarmatambo'}],
+      ['matos2002_fig5_foto2','c. 1995',{pt:'Ramiro Matos: recinto de dois pisos no bairro de Cuchucancha',es:'Ramiro Matos: recinto de dos pisos en el barrio de Cuchucancha',en:'Ramiro Matos: two-storey enclosure in the Cuchucancha quarter'}],
+      ['campo2025_211','2025',{pt:'Guilherme Bianchi: o vale e o povoado, para o norte',es:'Guilherme Bianchi: el valle y el pueblo, hacia el norte',en:'Guilherme Bianchi: the valley and the village, looking north'},1]];
     const fs=P.map(p=>[(FIGS||[]).find(x=>x.id===p[0]),p]).filter(x=>x[0]);
     if(!fs.length){el.innerHTML='';return}
-    el.innerHTML='<figure class="pt-fig pt-show">'+fs.map(([f,p],k)=>{const s=figSrc(f);return '<div class="pt-sl'+(k?'':' on')+'"><button type="button" data-pt-fig="'+esc(f.id)+'" aria-label="'+esc(f.titulo)+'">'+TT.th(f,s)+'<img src="'+esc(s)+'" alt="'+esc(f.titulo)+'" onerror="this.remove()"></button><figcaption><b>'+p[1]+'</b> '+esc(L3(p[2]))+'<span class="pt-cred">'+esc(f.citacao||'')+(f.licenca?' '+esc(f.licenca)+'.':'')+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(L3({pt:'Ver na origem',es:'Ver en el origen',en:'View at source'}))+' ↗</a>':'')+'</span></figcaption></div>'}).join('')+'</figure>';
-    clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl');let k=0;
-    if(sl.length>1)window.__ptT=setInterval(()=>{const v=document.getElementById('v-portada');if(v&&v.hidden)return;sl[k].classList.remove('on');k=(k+1)%sl.length;sl[k].classList.add('on')},6000)}
+    el.innerHTML='<figure class="pt-fig pt-show">'+fs.map(([f,p],k)=>{const s=figSrc(f);return '<div class="pt-sl'+(k?'':' on')+(p[3]?' cor':'')+'"><button type="button" data-pt-fig="'+esc(f.id)+'" aria-label="'+esc(f.titulo)+'">'+TT.th(f,s)+'<img src="'+esc(s)+'" alt="'+esc(f.titulo)+'" onerror="this.remove()"></button><figcaption><b>'+p[1]+'</b> '+esc(L3(p[2]))+'<span class="pt-cred">'+esc(f.citacao||'')+(f.licenca?' '+esc(f.licenca)+'.':'')+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(L3({pt:'Ver na origem',es:'Ver en el origen',en:'View at source'}))+' ↗</a>':'')+'</span></figcaption></div>'}).join('')+'</figure>'
+      +(fs.length>1?'<div class="pt-nav"><button type="button" class="pt-ant" aria-label="'+esc(L3({pt:'Foto anterior',es:'Foto anterior',en:'Previous photo'}))+'">‹</button><span class="pt-cnt" aria-live="polite">1 / '+fs.length+'</span><button type="button" class="pt-seg" aria-label="'+esc(L3({pt:'Foto seguinte',es:'Foto siguiente',en:'Next photo'}))+'">›</button></div>':'');
+    clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl'),cnt=el.querySelector('.pt-cnt');let k=0;if(sl.length<2)return;
+    const vai=n=>{sl[k].classList.remove('on');k=(n+sl.length)%sl.length;sl[k].classList.add('on');cnt.textContent=(k+1)+' / '+sl.length};
+    const roda=()=>{clearInterval(window.__ptT);window.__ptT=setInterval(()=>{const v=document.getElementById('v-portada');if(v&&v.hidden)return;vai(k+1)},6000)};
+    el.querySelector('.pt-ant').onclick=()=>{vai(k-1);roda()};el.querySelector('.pt-seg').onclick=()=>{vai(k+1);roda()};roda()}
   let PSM=null;
   function satPortada(){const el=document.getElementById('pt-sat');if(!el)return;if(PSM){PSM.remove();PSM=null}
     PSM=L.map(el,{attributionControl:false,zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false});
