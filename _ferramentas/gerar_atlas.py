@@ -64,6 +64,7 @@ def main():
     ap.add_argument('--assets', required=True)
     ap.add_argument('--ordem')
     ap.add_argument('--limpar', action='store_true', help='só tirar notas internas (caminhos locais, e-mails); visual igual ao claude.ai')
+    ap.add_argument('--sem-slides', action='store_true', help='portada com a foto fixa original (sem a rotação de três fotos)')
     ap.add_argument('--filtrar', action='store_true', help='aplicar as restrições (padrão: cópia integral, igual ao claude.ai)')
     a = ap.parse_args()
     global EXCLUIR, REFS_FORA, limpa, restrita
@@ -130,6 +131,10 @@ def main():
 
     else:
         n = 0
+    if not a.sem_slides and not a.filtrar:
+        novo = (Path(__file__).parent / 'portada_slides.js').read_text(encoding='utf8').rstrip('\n') + '\n'
+        s, k = re.subn(r'  function parPortada\(\)\{.*?\n.*?\n', lambda m: novo, s)
+        assert k == 3, f'parPortada encontrada {k} vezes'
     # fora dos buscadores
     # a página do claude.ai não traz <head> nem charset (o servidor manda no cabeçalho)
     s = ('<!doctype html><meta charset="utf-8">'
@@ -137,6 +142,7 @@ def main():
          '<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">'
          # miniaturas não se ampliam no visualizador
          '<style>[hidden]:not([hidden=until-found i]){display:none!important}'  # regra que o runtime do claude.ai injeta
+         '.pt-show{display:grid}.pt-show>.pt-sl{grid-area:1/1;opacity:0;transition:opacity .9s;pointer-events:none}.pt-show>.pt-sl.on{opacity:1;pointer-events:auto}'
          'img[src^="mini/"]{max-width:360px!important;max-height:360px!important;'
          'width:auto!important;height:auto!important;image-rendering:auto}</style>\n' + s)
     (REPO / 'index.html').write_text(s, encoding='utf8')
