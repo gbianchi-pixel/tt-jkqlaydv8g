@@ -136,7 +136,8 @@ def main():
          '<meta name="viewport" content="width=device-width,initial-scale=1">'
          '<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">'
          # miniaturas não se ampliam no visualizador
-         '<style>img[src^="mini/"]{max-width:360px!important;max-height:360px!important;'
+         '<style>[hidden]:not([hidden=until-found i]){display:none!important}'  # regra que o runtime do claude.ai injeta
+         'img[src^="mini/"]{max-width:360px!important;max-height:360px!important;'
          'width:auto!important;height:auto!important;image-rendering:auto}</style>\n' + s)
     (REPO / 'index.html').write_text(s, encoding='utf8')
 
