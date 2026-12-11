@@ -1195,6 +1195,47 @@ header .hd-autor{font-size:12.5px}
 .pt-wrap .pt-nav button:hover,.pt-wrap .pt-nav button:focus-visible{background:rgba(14,18,40,.85)}
 .pt-wrap .pt-cnt{position:absolute;right:10px;bottom:8px;padding:1px 7px;border-radius:9px;background:rgba(14,18,40,.55);color:#fff;font-size:12px;opacity:1}
 
+/* v77 — a Trama redesenhada: três faixas, silêncios nomeados, nó vazado = a conferir */
+#v-tempo #trama{--lane:28px;height:auto!important;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto auto;padding:14px 0 10px;row-gap:8px;border-image:none}
+#v-tempo #trama .tr-leg{grid-row:1;display:grid;grid-template-rows:repeat(3,var(--lane));align-content:start;gap:0;padding:0 0 0 16px;font:14px/1 var(--f-body)}
+#v-tempo #trama .tr-leg span{display:flex;align-items:center;white-space:nowrap}
+#v-tempo #trama .tr-leg span::before{width:12px;height:4px;border-radius:2px;margin-right:8px}
+#v-tempo #trama-fios{grid-row:1;height:calc(3*var(--lane) + 24px);margin:0 20px 0 0;background:none!important;border:0}
+#v-tempo .tr-ln{position:absolute;left:0;right:0;top:calc(var(--l)*var(--lane) + var(--lane)/2);height:1px;background:color-mix(in srgb,var(--indigo-ink,#D9DDEE) 20%,transparent)}
+#v-tempo .fio{top:calc(var(--l)*var(--lane) + 4px);bottom:auto;height:calc(var(--lane) - 8px);width:16px;margin-left:-8px;border-radius:2px}
+#v-tempo .fio::after{left:6px;width:4px;top:0;bottom:0;border-radius:2px}
+#v-tempo .fio.dub::after{left:5px;width:6px;background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+#v-tempo .fio:hover::after,#v-tempo .fio:focus-visible::after{left:4px;width:8px}
+#v-tempo .fio.dub:hover::after,#v-tempo .fio.dub:focus-visible::after{left:4px;width:8px}
+#v-tempo .fio.on{background:none}
+#v-tempo .fio.on::after{left:3px;width:10px;background:#fff;box-shadow:0 0 0 2px var(--magenta,#B0124F)}
+#v-tempo .tr-sec{top:0;bottom:0;height:auto;display:flex;align-items:flex-end;padding:0 0 0 5px;font:12px/1 var(--f-body);font-variant-numeric:tabular-nums;color:var(--indigo-ink,#D9DDEE)!important;border-left:1px solid color-mix(in srgb,var(--indigo-ink,#D9DDEE) 28%,transparent)}
+#v-tempo .tr-sec.meio{font-size:0;padding:0;border-left-style:dotted;border-left-color:color-mix(in srgb,var(--indigo-ink,#D9DDEE) 18%,transparent)}
+#v-tempo .tr-gap{position:absolute;top:0;bottom:0;display:flex;align-items:flex-end;justify-content:center;border-radius:2px;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--indigo-ink,#D9DDEE) 9%,transparent) 6px 7px)}
+#v-tempo .tr-gap i{font:italic 12px/1 var(--f-body);color:color-mix(in srgb,var(--indigo-ink,#D9DDEE) 80%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 4px 1px;background:var(--indigo,#1E2650)}
+#v-tempo .tr-ext{position:absolute;bottom:0;transform:translateX(-50%);font:600 12px/1 var(--f-body);font-variant-numeric:tabular-nums;color:#fff;background:var(--indigo,#1E2650);padding:0 3px}
+#v-tempo .tr-ext.fim{transform:translateX(-50%)}
+#v-tempo .tr-key{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:8px 20px 0 16px;border-top:1px solid color-mix(in srgb,var(--indigo-ink,#D9DDEE) 14%,transparent);font:13px/1.3 var(--f-body);color:var(--indigo-ink,#D9DDEE)}
+#v-tempo .tr-key span{display:inline-flex;align-items:center;gap:7px}
+#v-tempo .tr-key .k-cheio::before,#v-tempo .tr-key .k-vazado::before{content:"";width:5px;height:14px;border-radius:2px;background:currentColor}
+#v-tempo .tr-key .k-vazado::before{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+#v-tempo .tr-key .k-gap::before{content:"";width:22px;height:14px;border-radius:2px;background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,currentColor 35%,transparent) 4px 5px)}
+#v-tempo .tr-key .k-dica{margin-left:auto;opacity:.85}
+#v-tempo #trama-tip{bottom:auto;top:-30px}
+#trama .tr-key{display:none}#v-tempo #trama .tr-key{display:flex}
+@media (max-width:760px){
+  #v-tempo #trama{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;padding-top:10px}
+  #v-tempo #trama .tr-leg{grid-row:1;display:flex;gap:14px;padding:0 12px;font-size:13px}
+  #v-tempo #trama .tr-leg span{height:auto}
+  #v-tempo #trama-fios{grid-row:2;margin:0 12px;height:calc(3*var(--lane) + 24px)!important}
+  #v-tempo .tr-key{grid-row:3;padding:8px 12px 0}
+  #v-tempo .tr-key .k-dica{margin-left:0;flex-basis:100%}
+  #v-tempo .tr-gap i{font-size:11px}
+}
+/* setas da portada: SVG */
+.pt-wrap .pt-nav button{display:grid;place-items:center;padding:0}
+@media (max-width:760px){#v-tempo .fio{width:12px;margin-left:-6px}#v-tempo .fio::after{left:4.5px;width:3px}#v-tempo .fio.dub::after{left:3.5px;width:5px}}
+
 </style><template id="tt-b-es"><div class="page">
   <a class="pular" href="#conteudo">Saltar al contenido</a>
   <nav class="top" aria-label="Hojas del atlas">
@@ -1352,6 +1393,7 @@ header .hd-autor{font-size:12.5px}
 <div id="trama" role="region" aria-label="Trama: las menciones en el tiempo">
   <div class="tr-leg"><span class="s">el sitio</span><span class="c">el camino</span><span class="p">la provincia</span></div>
   <div id="trama-fios"></div>
+  <div class="tr-key"><span class="k-cheio">leído o verificado</span><span class="k-vazado">por verificar</span><span class="k-gap">silencio documental</span><span class="k-dica">Haz clic en una marca para leer la mención.</span></div>
   <div id="trama-tip" role="status" hidden></div>
 </div>
 </div>
@@ -1514,6 +1556,7 @@ header .hd-autor{font-size:12.5px}
 <div id="trama" role="region" aria-label="Trama: as menções no tempo">
   <div class="tr-leg"><span class="s">o sítio</span><span class="c">o caminho</span><span class="p">a província</span></div>
   <div id="trama-fios"></div>
+  <div class="tr-key"><span class="k-cheio">lido ou verificado</span><span class="k-vazado">a conferir</span><span class="k-gap">silêncio documental</span><span class="k-dica">Clique numa marca para ler a menção.</span></div>
   <div id="trama-tip" role="status" hidden></div>
 </div>
 </div>
@@ -1676,6 +1719,7 @@ header .hd-autor{font-size:12.5px}
 <div id="trama" role="region" aria-label="Weave: the mentions over time">
   <div class="tr-leg"><span class="s">the site</span><span class="c">the road</span><span class="p">the province</span></div>
   <div id="trama-fios"></div>
+  <div class="tr-key"><span class="k-cheio">read or verified</span><span class="k-vazado">to check</span><span class="k-gap">documentary silence</span><span class="k-dica">Click a mark to read the mention.</span></div>
   <div id="trama-tip" role="status" hidden></div>
 </div>
 </div>
@@ -2346,13 +2390,27 @@ function tlFonteBtn(e){return e.ref&&(FONTES[e.ref]||refOf(e.ref))?'<button clas
 /* ---------- a Trama: um fio por menção, posto pelo ano ---------- */
 let TLSEL=null,TRF=null;
 function renderTrama(){const box=document.getElementById('trama-fios');if(!box||!TL.length)return;
+  /* v77: três faixas (sítio · caminho · província); silêncios longos comprimidos e nomeados; nó vazado = a conferir */
+  const LG=o=>o[TT.lang]||o.pt,LANE={s:0,c:1,p:2},G=28,PAD=14;
   const it=TL.filter(e=>Number.isFinite(+e.ano)&&+e.ano>0).sort((a,b)=>a.ano-b.ano||String(a.data).localeCompare(String(b.data)));if(!it.length)return;
-  const a=+it[0].ano-6,b=+it[it.length-1].ano+6,w=box.clientWidth||1,X=y=>(y-a)/(b-a)*w;
-  let h='';for(let c=Math.ceil(a/100)*100;c<=b;c+=100)h+='<span class="tr-sec" style="left:'+X(c).toFixed(1)+'px">'+c+'</span>';
-  const xs=it.map(e=>X(+e.ano));let i=0;while(i<it.length){let j=i+1;while(j<it.length&&xs[j]-xs[j-1]<6)j++;const n=j-i;
-    for(let q=i;q<j;q++){const e=it[q],k=e.sobre==='sítio'?'s':e.sobre==='caminho'?'c':'p',dub=e.status==='a conferir'||e.status==='a buscar',lit=TRF&&(e.lugares||[]).some(x=>canon(x)===TRF);
-      h+='<button type="button" class="fio '+k+(dub?' dub':'')+(e.id===TLSEL?' on':'')+(lit?' lit':'')+'" data-tid="'+esc(e.id)+'" style="left:'+xs[q].toFixed(1)+'px;top:'+((q-i)/n*100).toFixed(1)+'%;bottom:'+((n-1-q+i)/n*100).toFixed(1)+'%;--i:'+q+'" aria-label="'+esc((e.data||e.ano)+', '+e.autor)+'"></button>'}
-    i=j}
+  const anos=[...new Set(it.map(e=>+e.ano))];const pos={},gaps=[];let t=0;pos[anos[0]]=0;
+  const w=box.clientWidth||1,GW=w<520?92:132;let T0=0,ng=0;for(let q=1;q<anos.length;q++){const d=anos[q]-anos[q-1];if(d>G+12)ng++;else T0+=d}
+  const GU=ng?Math.max(G,GW*T0/Math.max(60,(w-2*PAD)-GW*ng)):G;
+  for(let q=1;q<anos.length;q++){const d=anos[q]-anos[q-1];if(d>G+12){gaps.push([anos[q-1],anos[q],t]);t+=GU}else t+=d;pos[anos[q]]=t}
+  const X=u=>PAD+u/(t||1)*(w-2*PAD);
+  const XA=y=>{if(y in pos)return X(pos[y]);for(let q=1;q<anos.length;q++)if(y>anos[q-1]&&y<anos[q]){const g=gaps.find(z=>z[0]===anos[q-1]);if(g)return null;return X(pos[anos[q-1]]+(y-anos[q-1]))}return null};
+  let h='<span class="tr-ln" style="--l:0"></span><span class="tr-ln" style="--l:1"></span><span class="tr-ln" style="--l:2"></span>';
+  for(let c=Math.ceil(anos[0]/50)*50;c<anos[anos.length-1];c+=50){const x=XA(c);if(x!=null&&x-X(0)>34&&X(t)-x>34)h+='<span class="tr-sec'+(c%100?' meio':'')+'" style="left:'+x.toFixed(1)+'px">'+c+'</span>'}
+  for(const[a,b,u]of gaps){const x0=X(u)+6,x1=X(u+GU)-6;if(x1-x0<24)continue;const n=b-a-1;
+    h+='<span class="tr-gap" style="left:'+x0.toFixed(1)+'px;width:'+(x1-x0).toFixed(1)+'px" title="'+esc(LG({pt:n+' anos sem menções ('+(a+1)+'–'+(b-1)+')',es:n+' años sin menciones ('+(a+1)+'–'+(b-1)+')',en:n+' years with no mentions ('+(a+1)+'–'+(b-1)+')'}))+'"><i>'+esc(LG({pt:n+' anos em silêncio',es:n+' años en silencio',en:n+' silent years'}))+'</i></span>'}
+  h+='<span class="tr-ext" style="left:'+X(0).toFixed(1)+'px">'+anos[0]+'</span><span class="tr-ext fim" style="left:'+X(t).toFixed(1)+'px">'+anos[anos.length-1]+'</span>';
+  /* posição de cada nó: empurra à direita para não encavalar e, se passar da borda, recua da direita */
+  const SP=w<520?4.5:7,kOf=e=>e.sobre==='sítio'?'s':e.sobre==='caminho'?'c':'p',XS={};
+  [0,1,2].forEach(l=>{const L=it.filter(e=>LANE[kOf(e)]===l);let u=-99;L.forEach(e=>{let x=X(pos[+e.ano]);if(x-u<SP)x=u+SP;XS[e.id]=u=x});
+    let v=w-4;for(let q=L.length-1;q>=0;q--){const id=L[q].id;if(XS[id]>v)XS[id]=v;v=XS[id]-SP}});
+  it.forEach((e,q)=>{const k=kOf(e),l=LANE[k],x=XS[e.id];
+    const dub=e.status==='a conferir'||e.status==='a buscar'||e.status==='parcial',lit=TRF&&(e.lugares||[]).some(z=>canon(z)===TRF);
+    h+='<button type="button" class="fio '+k+(dub?' dub':'')+(e.id===TLSEL?' on':'')+(lit?' lit':'')+'" data-tid="'+esc(e.id)+'" style="left:'+x.toFixed(1)+'px;--l:'+l+';--i:'+q+'" aria-label="'+esc((e.data||e.ano)+', '+e.autor+(dub?' ('+LG({pt:'por verificar',es:'por verificar',en:'to be checked'})+')':''))+'"></button>'});
   box.innerHTML=h;box.classList.toggle('tem-sel',!!TLSEL);box.classList.toggle('tem-foco',!!TRF);box.classList.toggle('tece',!window.__tec);window.__tec=1}
 (function(){const box=document.getElementById('trama-fios'),tip=document.getElementById('trama-tip');
   const mostra=b=>{const e=TL.find(x=>x.id===b.dataset.tid);if(!e)return;tip.textContent=(e.data||e.ano)+' · '+e.autor+(e.nome?' · '+e.nome:'')+' · '+(e.sobre||'');tip.hidden=false;
@@ -2622,7 +2680,7 @@ const CARTA=(function(){
     const fs=P.map(p=>[(FIGS||[]).find(x=>x.id===p[0]),p]).filter(x=>x[0]);
     if(!fs.length){el.innerHTML='';return}
     el.innerHTML='<div class="pt-wrap"><figure class="pt-fig pt-show">'+fs.map(([f,p],k)=>{const s=figSrc(f);return '<div class="pt-sl'+(k?'':' on')+(p[3]?' cor':'')+'"><button type="button" data-pt-fig="'+esc(f.id)+'" aria-label="'+esc(f.titulo)+'">'+TT.th(f,s)+'<img src="'+esc(s)+'" alt="'+esc(f.titulo)+'" onerror="this.remove()"></button><figcaption><b>'+p[1]+'</b> '+esc(L3(p[2]))+'<span class="pt-cred">'+esc(f.citacao||'')+(f.licenca?' '+esc(f.licenca)+'.':'')+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(L3({pt:'Ver na origem',es:'Ver en el origen',en:'View at source'}))+' ↗</a>':'')+'</span></figcaption></div>'}).join('')+'</figure>'
-      +(fs.length>1?'<div class="pt-nav"><button type="button" class="pt-ant" aria-label="'+esc(L3({pt:'Foto anterior',es:'Foto anterior',en:'Previous photo'}))+'">‹</button><span class="pt-cnt" aria-live="polite">1 / '+fs.length+'</span><button type="button" class="pt-seg" aria-label="'+esc(L3({pt:'Foto seguinte',es:'Foto siguiente',en:'Next photo'}))+'">›</button></div>':'')+'</div>';
+      +(fs.length>1?'<div class="pt-nav"><button type="button" class="pt-ant" aria-label="'+esc(L3({pt:'Foto anterior',es:'Foto anterior',en:'Previous photo'}))+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="pt-cnt" aria-live="polite">1 / '+fs.length+'</span><button type="button" class="pt-seg" aria-label="'+esc(L3({pt:'Foto seguinte',es:'Foto siguiente',en:'Next photo'}))+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>':'')+'</div>';
     clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl'),cnt=el.querySelector('.pt-cnt');let k=0;if(sl.length<2)return;
     const nav=el.querySelector('.pt-nav'),ajusta=()=>{const b=sl[k].querySelector('button');if(b&&nav)nav.style.height=b.offsetHeight+'px'};
     const vai=n=>{sl[k].classList.remove('on');k=(n+sl.length)%sl.length;sl[k].classList.add('on');cnt.textContent=(k+1)+' / '+sl.length;ajusta()};
@@ -3284,13 +3342,27 @@ function tlFonteBtn(e){return e.ref&&(FONTES[e.ref]||refOf(e.ref))?'<button clas
 /* ---------- a Trama: um fio por menção, posto pelo ano ---------- */
 let TLSEL=null,TRF=null;
 function renderTrama(){const box=document.getElementById('trama-fios');if(!box||!TL.length)return;
+  /* v77: três faixas (sítio · caminho · província); silêncios longos comprimidos e nomeados; nó vazado = a conferir */
+  const LG=o=>o[TT.lang]||o.pt,LANE={s:0,c:1,p:2},G=28,PAD=14;
   const it=TL.filter(e=>Number.isFinite(+e.ano)&&+e.ano>0).sort((a,b)=>a.ano-b.ano||String(a.data).localeCompare(String(b.data)));if(!it.length)return;
-  const a=+it[0].ano-6,b=+it[it.length-1].ano+6,w=box.clientWidth||1,X=y=>(y-a)/(b-a)*w;
-  let h='';for(let c=Math.ceil(a/100)*100;c<=b;c+=100)h+='<span class="tr-sec" style="left:'+X(c).toFixed(1)+'px">'+c+'</span>';
-  const xs=it.map(e=>X(+e.ano));let i=0;while(i<it.length){let j=i+1;while(j<it.length&&xs[j]-xs[j-1]<6)j++;const n=j-i;
-    for(let q=i;q<j;q++){const e=it[q],k=e.sobre==='sítio'?'s':e.sobre==='caminho'?'c':'p',dub=e.status==='a conferir'||e.status==='a buscar',lit=TRF&&(e.lugares||[]).some(x=>canon(x)===TRF);
-      h+='<button type="button" class="fio '+k+(dub?' dub':'')+(e.id===TLSEL?' on':'')+(lit?' lit':'')+'" data-tid="'+esc(e.id)+'" style="left:'+xs[q].toFixed(1)+'px;top:'+((q-i)/n*100).toFixed(1)+'%;bottom:'+((n-1-q+i)/n*100).toFixed(1)+'%;--i:'+q+'" aria-label="'+esc((e.data||e.ano)+', '+e.autor)+'"></button>'}
-    i=j}
+  const anos=[...new Set(it.map(e=>+e.ano))];const pos={},gaps=[];let t=0;pos[anos[0]]=0;
+  const w=box.clientWidth||1,GW=w<520?92:132;let T0=0,ng=0;for(let q=1;q<anos.length;q++){const d=anos[q]-anos[q-1];if(d>G+12)ng++;else T0+=d}
+  const GU=ng?Math.max(G,GW*T0/Math.max(60,(w-2*PAD)-GW*ng)):G;
+  for(let q=1;q<anos.length;q++){const d=anos[q]-anos[q-1];if(d>G+12){gaps.push([anos[q-1],anos[q],t]);t+=GU}else t+=d;pos[anos[q]]=t}
+  const X=u=>PAD+u/(t||1)*(w-2*PAD);
+  const XA=y=>{if(y in pos)return X(pos[y]);for(let q=1;q<anos.length;q++)if(y>anos[q-1]&&y<anos[q]){const g=gaps.find(z=>z[0]===anos[q-1]);if(g)return null;return X(pos[anos[q-1]]+(y-anos[q-1]))}return null};
+  let h='<span class="tr-ln" style="--l:0"></span><span class="tr-ln" style="--l:1"></span><span class="tr-ln" style="--l:2"></span>';
+  for(let c=Math.ceil(anos[0]/50)*50;c<anos[anos.length-1];c+=50){const x=XA(c);if(x!=null&&x-X(0)>34&&X(t)-x>34)h+='<span class="tr-sec'+(c%100?' meio':'')+'" style="left:'+x.toFixed(1)+'px">'+c+'</span>'}
+  for(const[a,b,u]of gaps){const x0=X(u)+6,x1=X(u+GU)-6;if(x1-x0<24)continue;const n=b-a-1;
+    h+='<span class="tr-gap" style="left:'+x0.toFixed(1)+'px;width:'+(x1-x0).toFixed(1)+'px" title="'+esc(LG({pt:n+' anos sem menções ('+(a+1)+'–'+(b-1)+')',es:n+' años sin menciones ('+(a+1)+'–'+(b-1)+')',en:n+' years with no mentions ('+(a+1)+'–'+(b-1)+')'}))+'"><i>'+esc(LG({pt:n+' anos em silêncio',es:n+' años en silencio',en:n+' silent years'}))+'</i></span>'}
+  h+='<span class="tr-ext" style="left:'+X(0).toFixed(1)+'px">'+anos[0]+'</span><span class="tr-ext fim" style="left:'+X(t).toFixed(1)+'px">'+anos[anos.length-1]+'</span>';
+  /* posição de cada nó: empurra à direita para não encavalar e, se passar da borda, recua da direita */
+  const SP=w<520?4.5:7,kOf=e=>e.sobre==='sítio'?'s':e.sobre==='caminho'?'c':'p',XS={};
+  [0,1,2].forEach(l=>{const L=it.filter(e=>LANE[kOf(e)]===l);let u=-99;L.forEach(e=>{let x=X(pos[+e.ano]);if(x-u<SP)x=u+SP;XS[e.id]=u=x});
+    let v=w-4;for(let q=L.length-1;q>=0;q--){const id=L[q].id;if(XS[id]>v)XS[id]=v;v=XS[id]-SP}});
+  it.forEach((e,q)=>{const k=kOf(e),l=LANE[k],x=XS[e.id];
+    const dub=e.status==='a conferir'||e.status==='a buscar'||e.status==='parcial',lit=TRF&&(e.lugares||[]).some(z=>canon(z)===TRF);
+    h+='<button type="button" class="fio '+k+(dub?' dub':'')+(e.id===TLSEL?' on':'')+(lit?' lit':'')+'" data-tid="'+esc(e.id)+'" style="left:'+x.toFixed(1)+'px;--l:'+l+';--i:'+q+'" aria-label="'+esc((e.data||e.ano)+', '+e.autor+(dub?' ('+LG({pt:'a conferir',es:'por verificar',en:'to be checked'})+')':''))+'"></button>'});
   box.innerHTML=h;box.classList.toggle('tem-sel',!!TLSEL);box.classList.toggle('tem-foco',!!TRF);box.classList.toggle('tece',!window.__tec);window.__tec=1}
 (function(){const box=document.getElementById('trama-fios'),tip=document.getElementById('trama-tip');
   const mostra=b=>{const e=TL.find(x=>x.id===b.dataset.tid);if(!e)return;tip.textContent=(e.data||e.ano)+' · '+e.autor+(e.nome?' · '+e.nome:'')+' · '+(e.sobre||'');tip.hidden=false;
@@ -3560,7 +3632,7 @@ const CARTA=(function(){
     const fs=P.map(p=>[(FIGS||[]).find(x=>x.id===p[0]),p]).filter(x=>x[0]);
     if(!fs.length){el.innerHTML='';return}
     el.innerHTML='<div class="pt-wrap"><figure class="pt-fig pt-show">'+fs.map(([f,p],k)=>{const s=figSrc(f);return '<div class="pt-sl'+(k?'':' on')+(p[3]?' cor':'')+'"><button type="button" data-pt-fig="'+esc(f.id)+'" aria-label="'+esc(f.titulo)+'">'+TT.th(f,s)+'<img src="'+esc(s)+'" alt="'+esc(f.titulo)+'" onerror="this.remove()"></button><figcaption><b>'+p[1]+'</b> '+esc(L3(p[2]))+'<span class="pt-cred">'+esc(f.citacao||'')+(f.licenca?' '+esc(f.licenca)+'.':'')+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(L3({pt:'Ver na origem',es:'Ver en el origen',en:'View at source'}))+' ↗</a>':'')+'</span></figcaption></div>'}).join('')+'</figure>'
-      +(fs.length>1?'<div class="pt-nav"><button type="button" class="pt-ant" aria-label="'+esc(L3({pt:'Foto anterior',es:'Foto anterior',en:'Previous photo'}))+'">‹</button><span class="pt-cnt" aria-live="polite">1 / '+fs.length+'</span><button type="button" class="pt-seg" aria-label="'+esc(L3({pt:'Foto seguinte',es:'Foto siguiente',en:'Next photo'}))+'">›</button></div>':'')+'</div>';
+      +(fs.length>1?'<div class="pt-nav"><button type="button" class="pt-ant" aria-label="'+esc(L3({pt:'Foto anterior',es:'Foto anterior',en:'Previous photo'}))+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="pt-cnt" aria-live="polite">1 / '+fs.length+'</span><button type="button" class="pt-seg" aria-label="'+esc(L3({pt:'Foto seguinte',es:'Foto siguiente',en:'Next photo'}))+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>':'')+'</div>';
     clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl'),cnt=el.querySelector('.pt-cnt');let k=0;if(sl.length<2)return;
     const nav=el.querySelector('.pt-nav'),ajusta=()=>{const b=sl[k].querySelector('button');if(b&&nav)nav.style.height=b.offsetHeight+'px'};
     const vai=n=>{sl[k].classList.remove('on');k=(n+sl.length)%sl.length;sl[k].classList.add('on');cnt.textContent=(k+1)+' / '+sl.length;ajusta()};
@@ -4222,13 +4294,27 @@ function tlFonteBtn(e){return e.ref&&(FONTES[e.ref]||refOf(e.ref))?'<button clas
 /* ---------- a Trama: um fio por menção, posto pelo ano ---------- */
 let TLSEL=null,TRF=null;
 function renderTrama(){const box=document.getElementById('trama-fios');if(!box||!TL.length)return;
+  /* v77: três faixas (sítio · caminho · província); silêncios longos comprimidos e nomeados; nó vazado = a conferir */
+  const LG=o=>o[TT.lang]||o.pt,LANE={s:0,c:1,p:2},G=28,PAD=14;
   const it=TL.filter(e=>Number.isFinite(+e.ano)&&+e.ano>0).sort((a,b)=>a.ano-b.ano||String(a.data).localeCompare(String(b.data)));if(!it.length)return;
-  const a=+it[0].ano-6,b=+it[it.length-1].ano+6,w=box.clientWidth||1,X=y=>(y-a)/(b-a)*w;
-  let h='';for(let c=Math.ceil(a/100)*100;c<=b;c+=100)h+='<span class="tr-sec" style="left:'+X(c).toFixed(1)+'px">'+c+'</span>';
-  const xs=it.map(e=>X(+e.ano));let i=0;while(i<it.length){let j=i+1;while(j<it.length&&xs[j]-xs[j-1]<6)j++;const n=j-i;
-    for(let q=i;q<j;q++){const e=it[q],k=e.sobre==='sítio'?'s':e.sobre==='caminho'?'c':'p',dub=e.status==='a conferir'||e.status==='a buscar',lit=TRF&&(e.lugares||[]).some(x=>canon(x)===TRF);
-      h+='<button type="button" class="fio '+k+(dub?' dub':'')+(e.id===TLSEL?' on':'')+(lit?' lit':'')+'" data-tid="'+esc(e.id)+'" style="left:'+xs[q].toFixed(1)+'px;top:'+((q-i)/n*100).toFixed(1)+'%;bottom:'+((n-1-q+i)/n*100).toFixed(1)+'%;--i:'+q+'" aria-label="'+esc((e.data||e.ano)+', '+e.autor)+'"></button>'}
-    i=j}
+  const anos=[...new Set(it.map(e=>+e.ano))];const pos={},gaps=[];let t=0;pos[anos[0]]=0;
+  const w=box.clientWidth||1,GW=w<520?92:132;let T0=0,ng=0;for(let q=1;q<anos.length;q++){const d=anos[q]-anos[q-1];if(d>G+12)ng++;else T0+=d}
+  const GU=ng?Math.max(G,GW*T0/Math.max(60,(w-2*PAD)-GW*ng)):G;
+  for(let q=1;q<anos.length;q++){const d=anos[q]-anos[q-1];if(d>G+12){gaps.push([anos[q-1],anos[q],t]);t+=GU}else t+=d;pos[anos[q]]=t}
+  const X=u=>PAD+u/(t||1)*(w-2*PAD);
+  const XA=y=>{if(y in pos)return X(pos[y]);for(let q=1;q<anos.length;q++)if(y>anos[q-1]&&y<anos[q]){const g=gaps.find(z=>z[0]===anos[q-1]);if(g)return null;return X(pos[anos[q-1]]+(y-anos[q-1]))}return null};
+  let h='<span class="tr-ln" style="--l:0"></span><span class="tr-ln" style="--l:1"></span><span class="tr-ln" style="--l:2"></span>';
+  for(let c=Math.ceil(anos[0]/50)*50;c<anos[anos.length-1];c+=50){const x=XA(c);if(x!=null&&x-X(0)>34&&X(t)-x>34)h+='<span class="tr-sec'+(c%100?' meio':'')+'" style="left:'+x.toFixed(1)+'px">'+c+'</span>'}
+  for(const[a,b,u]of gaps){const x0=X(u)+6,x1=X(u+GU)-6;if(x1-x0<24)continue;const n=b-a-1;
+    h+='<span class="tr-gap" style="left:'+x0.toFixed(1)+'px;width:'+(x1-x0).toFixed(1)+'px" title="'+esc(LG({pt:n+' anos sem menções ('+(a+1)+'–'+(b-1)+')',es:n+' años sin menciones ('+(a+1)+'–'+(b-1)+')',en:n+' years with no mentions ('+(a+1)+'–'+(b-1)+')'}))+'"><i>'+esc(LG({pt:n+' anos em silêncio',es:n+' años en silencio',en:n+' silent years'}))+'</i></span>'}
+  h+='<span class="tr-ext" style="left:'+X(0).toFixed(1)+'px">'+anos[0]+'</span><span class="tr-ext fim" style="left:'+X(t).toFixed(1)+'px">'+anos[anos.length-1]+'</span>';
+  /* posição de cada nó: empurra à direita para não encavalar e, se passar da borda, recua da direita */
+  const SP=w<520?4.5:7,kOf=e=>e.sobre==='sítio'?'s':e.sobre==='caminho'?'c':'p',XS={};
+  [0,1,2].forEach(l=>{const L=it.filter(e=>LANE[kOf(e)]===l);let u=-99;L.forEach(e=>{let x=X(pos[+e.ano]);if(x-u<SP)x=u+SP;XS[e.id]=u=x});
+    let v=w-4;for(let q=L.length-1;q>=0;q--){const id=L[q].id;if(XS[id]>v)XS[id]=v;v=XS[id]-SP}});
+  it.forEach((e,q)=>{const k=kOf(e),l=LANE[k],x=XS[e.id];
+    const dub=e.status==='a conferir'||e.status==='a buscar'||e.status==='parcial',lit=TRF&&(e.lugares||[]).some(z=>canon(z)===TRF);
+    h+='<button type="button" class="fio '+k+(dub?' dub':'')+(e.id===TLSEL?' on':'')+(lit?' lit':'')+'" data-tid="'+esc(e.id)+'" style="left:'+x.toFixed(1)+'px;--l:'+l+';--i:'+q+'" aria-label="'+esc((e.data||e.ano)+', '+e.autor+(dub?' ('+LG({pt:'to check',es:'por verificar',en:'to be checked'})+')':''))+'"></button>'});
   box.innerHTML=h;box.classList.toggle('tem-sel',!!TLSEL);box.classList.toggle('tem-foco',!!TRF);box.classList.toggle('tece',!window.__tec);window.__tec=1}
 (function(){const box=document.getElementById('trama-fios'),tip=document.getElementById('trama-tip');
   const mostra=b=>{const e=TL.find(x=>x.id===b.dataset.tid);if(!e)return;tip.textContent=(e.data||e.ano)+' · '+e.autor+(e.nome?' · '+e.nome:'')+' · '+(e.sobre||'');tip.hidden=false;
@@ -4498,7 +4584,7 @@ const CARTA=(function(){
     const fs=P.map(p=>[(FIGS||[]).find(x=>x.id===p[0]),p]).filter(x=>x[0]);
     if(!fs.length){el.innerHTML='';return}
     el.innerHTML='<div class="pt-wrap"><figure class="pt-fig pt-show">'+fs.map(([f,p],k)=>{const s=figSrc(f);return '<div class="pt-sl'+(k?'':' on')+(p[3]?' cor':'')+'"><button type="button" data-pt-fig="'+esc(f.id)+'" aria-label="'+esc(f.titulo)+'">'+TT.th(f,s)+'<img src="'+esc(s)+'" alt="'+esc(f.titulo)+'" onerror="this.remove()"></button><figcaption><b>'+p[1]+'</b> '+esc(L3(p[2]))+'<span class="pt-cred">'+esc(f.citacao||'')+(f.licenca?' '+esc(f.licenca)+'.':'')+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener">'+esc(L3({pt:'Ver na origem',es:'Ver en el origen',en:'View at source'}))+' ↗</a>':'')+'</span></figcaption></div>'}).join('')+'</figure>'
-      +(fs.length>1?'<div class="pt-nav"><button type="button" class="pt-ant" aria-label="'+esc(L3({pt:'Foto anterior',es:'Foto anterior',en:'Previous photo'}))+'">‹</button><span class="pt-cnt" aria-live="polite">1 / '+fs.length+'</span><button type="button" class="pt-seg" aria-label="'+esc(L3({pt:'Foto seguinte',es:'Foto siguiente',en:'Next photo'}))+'">›</button></div>':'')+'</div>';
+      +(fs.length>1?'<div class="pt-nav"><button type="button" class="pt-ant" aria-label="'+esc(L3({pt:'Foto anterior',es:'Foto anterior',en:'Previous photo'}))+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="pt-cnt" aria-live="polite">1 / '+fs.length+'</span><button type="button" class="pt-seg" aria-label="'+esc(L3({pt:'Foto seguinte',es:'Foto siguiente',en:'Next photo'}))+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>':'')+'</div>';
     clearInterval(window.__ptT);const sl=el.querySelectorAll('.pt-sl'),cnt=el.querySelector('.pt-cnt');let k=0;if(sl.length<2)return;
     const nav=el.querySelector('.pt-nav'),ajusta=()=>{const b=sl[k].querySelector('button');if(b&&nav)nav.style.height=b.offsetHeight+'px'};
     const vai=n=>{sl[k].classList.remove('on');k=(n+sl.length)%sl.length;sl[k].classList.add('on');cnt.textContent=(k+1)+' / '+sl.length;ajusta()};
