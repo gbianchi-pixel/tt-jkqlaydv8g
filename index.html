@@ -1236,6 +1236,35 @@ header .hd-autor{font-size:12.5px}
 .pt-wrap .pt-nav button{display:grid;place-items:center;padding:0}
 @media (max-width:760px){#v-tempo .fio{width:12px;margin-left:-6px}#v-tempo .fio::after{left:4.5px;width:3px}#v-tempo .fio.dub::after{left:3.5px;width:5px}}
 
+/* ==========================================================
+   Movimento (2026-12-12): a folha que se põe na mesa, o voo ao
+   lugar com pulso de cochinilha, a marca-texto de chegada.
+   ========================================================== */
+.view.folha-entra{animation:tt-folha .34s cubic-bezier(.16,1,.3,1)}
+#v-map.folha-entra{animation:tt-surge .26s ease-out}
+@keyframes tt-folha{from{opacity:0;transform:translateY(10px)}}
+@keyframes tt-surge{from{opacity:0}}
+
+.card.hl2{background-color:transparent}
+.card.hl2,.chega{background-image:linear-gradient(color-mix(in srgb,var(--amarelo) 30%,transparent),color-mix(in srgb,var(--amarelo) 30%,transparent));background-repeat:no-repeat;animation:tt-marca 1.8s cubic-bezier(.16,1,.3,1) both}
+@keyframes tt-marca{
+  0%{background-size:0 100%;background-position:0 0}
+  22%{background-size:100% 100%;background-position:0 0}
+  72%{background-size:100% 100%;background-position:100% 0}
+  100%{background-size:0 100%;background-position:100% 0}}
+
+.tt-pulso{pointer-events:none}
+.tt-pulso i{position:absolute;left:0;top:0;width:12px;height:12px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #E8578C;box-shadow:0 0 0 1px rgba(14,15,17,.45),inset 0 0 0 1px rgba(14,15,17,.35);animation:tt-pulso 1.25s cubic-bezier(.16,1,.3,1) both}
+.tt-pulso i+i{animation-delay:.38s}
+@keyframes tt-pulso{from{width:12px;height:12px;opacity:1}to{width:104px;height:104px;opacity:0}}
+@keyframes tt-pulso-calmo{0%,55%{opacity:1}100%{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .view.folha-entra,#v-map.folha-entra{animation:tt-surge .2s linear!important}
+  .card.hl2,.chega{animation:none!important;background-size:100% 100%!important}
+  .tt-pulso i{width:36px!important;height:36px!important;animation:tt-pulso-calmo 1.8s linear both!important}
+  .tt-pulso i+i{display:none}}
+
 </style><template id="tt-b-es"><div class="page">
   <a class="pular" href="#conteudo">Saltar al contenido</a>
   <nav class="top" aria-label="Hojas del atlas">
@@ -1845,6 +1874,21 @@ async function useDB(){const v=await useDBvivo();if(v)return v;if(!SNAPDB)return
 const SEMBASE=()=>!SNAPDB&&(!window.claude||!claude.use);
 let CARTAREF=null;
 /* rola até uma entrada: centraliza se couber; se for mais alta que a tela, mostra o começo logo abaixo da barra */
+/* ---------- movimento (2026-12-12): folha, voo ao lugar, marca de chegada ---------- */
+const CALMO=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;let VISTA_ANT=null;
+function marcaChegada(el){if(!el)return;el.classList.remove('chega');void el.offsetWidth;el.classList.add('chega');setTimeout(()=>el.classList.remove('chega'),1900)}
+function pulso(m,ll){if(!window.L||!m)return;const k=L.marker(ll,{icon:L.divIcon({className:'tt-pulso',html:'<i></i><i></i>',iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(m);setTimeout(()=>{try{m.removeLayer(k)}catch(e){}},2300)}
+/* voo(m, alvo, opções, depois, pulsar): alvo é [lat,lng] (opções = zoom) ou LatLngBounds (opções = fitBounds). */
+function voo(m,alvo,o,depois,pulsar){
+  const ehB=!!(alvo&&alvo.getCenter),para=ehB?alvo.getCenter():L.latLng(alvo);let feito=false;
+  const fim=()=>{if(feito)return;feito=true;if(pulsar)pulso(m,para);depois&&depois()};
+  setTimeout(()=>{m.invalidateSize();
+    const z=ehB?Math.min(m.getBoundsZoom(alvo,false,L.point((o&&o.padding)||[0,0]).multiplyBy(2)),(o&&o.maxZoom)||99):o;
+    const px=m.latLngToContainerPoint(para).distanceTo(m.latLngToContainerPoint(m.getCenter()));
+    if(CALMO()||(px<4&&Math.abs(z-m.getZoom())<.05)){ehB?m.fitBounds(alvo,Object.assign({},o,{animate:false})):m.setView(para,z,{animate:false});fim();return}
+    const km=m.getCenter().distanceTo(para)/1000,dz=Math.abs(z-m.getZoom()),dur=Math.min(1.9,.75+km*.1+dz*.06);
+    m.once('moveend',fim);setTimeout(fim,dur*1000+700);
+    if(px<4)m.setView(para,z,{animate:true});else m.flyTo(para,z,{duration:dur})},40)}
 function verAlvo(el){const topo=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--aba'))||66)+16;const alto=el.getBoundingClientRect().height>innerHeight-topo-40;if(alto)window.scrollTo({top:scrollY+el.getBoundingClientRect().top-topo});else el.scrollIntoView({block:'center'})}
 
 const D=TT.D;
@@ -1980,18 +2024,18 @@ function tab(id){document.querySelectorAll('.tabs button').forEach(b=>{const on=
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.p));
 document.addEventListener('click',e=>{
   const cp=e.target.closest('[data-copy]');if(cp){copiar(cp);return}
-  const vd=e.target.closest('[data-vid]');if(vd){const i=+vd.dataset.vid,g=VIDS[i];showView('map');if(!map.hasLayer(vidsL)){vidsL.addTo(map);const t=document.querySelector('[data-b=vd]');t&&t.setAttribute('aria-pressed','true')}map.setView([g[0],g[1]],18);setTimeout(()=>VMK[i].openPopup(),300);return}
+  const vd=e.target.closest('[data-vid]');if(vd){const i=+vd.dataset.vid,g=VIDS[i];showView('map');if(!map.hasLayer(vidsL)){vidsL.addTo(map);const t=document.querySelector('[data-b=vd]');t&&t.setAttribute('aria-pressed','true')}voo(map,[g[0],g[1]],18,()=>VMK[i].openPopup(),true);return}
   const fi=e.target.closest('[data-ficha]');if(fi){abrirFicha(fi.dataset.ficha);return}
   const r=e.target.closest('.ref[data-src]');if(r){abrirFonte(r.dataset.src);return}
   const om=e.target.closest('.ordm [data-m]');if(om){modoRef=om.dataset.m;document.querySelectorAll('.ordm [data-m]').forEach(x=>x.setAttribute('aria-pressed',x===om));renderRefs();return}
   const fg=e.target.closest('[data-fig]');if(fg){const f=FIGS.find(x=>x.id===fg.dataset.fig);if(f)abrirLb(f,FIGS.filter(x=>chavesDe(FICHA).includes(x.lugar)).sort((a,b)=>(a.ordem||0)-(b.ordem||0)));return}
   const mk=e.target.closest('[data-irmk]');if(mk){showView('map');tab('mk');return}
   const zb=e.target.closest('[data-zona]');if(zb){showView('map');tab('ed');const x=D.sem[+zb.dataset.zona],bb=L.latLngBounds([]);x.zonas.forEach(z=>bb.extend(L.latLng(z.c[1],z.c[0]).toBounds(z.r*2.4)));
-    if(!map.hasLayer(zonas)){zonas.addTo(map);syncOvl()}map.fitBounds(bb,{maxZoom:18,padding:[40,40]});return}
+    if(!map.hasLayer(zonas)){zonas.addTo(map);syncOvl()}voo(map,bb,{maxZoom:18,padding:[40,40]},null,true);return}
   const ir=e.target.closest('[data-irf]');if(ir){showView('map');tab('ed');const t=document.querySelector('.nm[data-f="'+ir.dataset.irf+'"]');t&&setTimeout(()=>t.click(),60);return}
   const fc=e.target.closest('[data-foco]');if(fc){focar(+fc.dataset.foco);return}
   const n=e.target.closest('.nm[data-f]');if(n){const g=lyr[n.dataset.f],fe=D.feicoes.find(x=>x.id===n.dataset.f);
-    if(!visivel(fe)){foco=null;onPor[fe.por]=true;if(fe.tipo==='limite')onLim=true;else onG[T2G[fe.tipo]]=true;refresh()}map.fitBounds(g.getBounds(),{maxZoom:18,padding:[40,40]});g.openPopup&&g.eachLayer(l=>l.openPopup());return}
+    if(!visivel(fe)){foco=null;onPor[fe.por]=true;if(fe.tipo==='limite')onLim=true;else onG[T2G[fe.tipo]]=true;refresh()}voo(map,g.getBounds(),{maxZoom:18,padding:[40,40]},()=>{g.openPopup&&g.eachLayer(l=>l.openPopup())},true);return}
   const al=e.target.closest('[data-all]');if(al){tudo(al.dataset.all==='1');return}
   const b=e.target.closest('[data-b]');if(b){if(['sat','rel','none'].includes(b.dataset.b)){setBase(b.dataset.b);return}const on=b.getAttribute('aria-pressed')!=='true';
     if(b.dataset.b==='cv'){b.setAttribute('aria-pressed',on);on?curvas.addTo(map):map.removeLayer(curvas);return}
@@ -2014,7 +2058,7 @@ function enquadrar(){if(!FMAP||!FMG)return;const el=document.getElementById('fma
   else FMG.eachLayer(x=>{if(x.getBounds)bb.extend(x.getBounds());else if(x.getLatLng)bb.extend(x.getLatLng().toBounds(60))});
   if(!bb.isValid())return;
   let ll=bb;if(l&&l.k!=='sitio'){const c=bb.getCenter(),d=Math.max(c.distanceTo(bb.getNorthEast()),70);ll=c.toBounds(d*2.4)}
-  FMAP.fitBounds(ll,{maxZoom:l&&l.k==='sitio'?16:18.5,padding:[24,24],animate:false})}
+  const fo={maxZoom:l&&l.k==='sitio'?16:18.5,padding:[24,24]};if(FMAP._tt&&FMAP.getContainer().offsetWidth&&!CALMO())voo(FMAP,ll,fo,null,false);else FMAP.fitBounds(ll,Object.assign({animate:false},fo));FMAP._tt=1}
 function copiar(cp){const t=cp.dataset.copy,ok=()=>{cp.textContent='copiado';setTimeout(()=>cp.textContent='copiar ruta',1500)},falha=()=>{cp.textContent=t;cp.style.userSelect='all'};
   try{navigator.clipboard.writeText(t).then(ok,falha)}catch(err){falha()}}
 /* abrir no Mac: servidor local "tarmatambo" (abridor.py) via app desktop do Claude */
@@ -2123,6 +2167,7 @@ function showView(v){
   if(v!=='lug')TRF=null;if(v!=='tempo')TLSEL=null;
   document.querySelectorAll('nav.top button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  {const nova=document.getElementById('v-'+v);if(nova&&VISTA_ANT&&VISTA_ANT!==v){nova.classList.remove('folha-entra');void nova.offsetWidth;nova.classList.add('folha-entra');nova.addEventListener('animationend',()=>nova.classList.remove('folha-entra'),{once:true})}VISTA_ANT=v}
   document.getElementById('coord').hidden=v!=='map';document.body.dataset.vista=v;
   if(v==='map'){document.querySelector('.page').style.height=innerWidth>760?'100dvh':'';map.invalidateSize();setTimeout(()=>{map.invalidateSize();if(!window.__enq){window.__enq=1;map.setZoom(map.getBoundsZoom(META.ge,true),{animate:false})}},0)}
   else document.querySelector('.page').style.height='';
@@ -2133,7 +2178,7 @@ function showView(v){
   if(v!=='portada')try{localStorage.setItem('tt_view',v)}catch(e){}
   if(CARTAREF)CARTAREF.vista(v);
 }
-document.querySelectorAll('nav.top button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
+document.querySelectorAll('nav.top button').forEach(b=>b.onclick=()=>{const v0=VISTA_ANT;showView(b.dataset.v);if(v0!==b.dataset.v)window.scrollTo(0,0)});
 addEventListener('resize',()=>{if(!document.getElementById('v-map').hidden){document.querySelector('.page').style.height=innerWidth>760?'100dvh':'';map.invalidateSize()}});
 
 
@@ -2293,7 +2338,7 @@ fl.addEventListener('click',async e=>{
   if(a==='ck'){toggleSel(f.id);return}
   if(a==='open'){if(FSELMODE){toggleSel(f.id);return}const byId=new Map(FIGS.map(x=>[x.id,x]));const ordem=[...fl.querySelectorAll('.fig[data-id]')].map(x=>byId.get(x.dataset.id)).filter(Boolean);abrirLb(f,ordem.length?ordem:visiveis());return}
   if(a==='cite'){const txt=(f.citacao||f.titulo);try{await navigator.clipboard.writeText(txt);b.textContent='Copiado'}catch(err){b.textContent='Seleccione el texto'};setTimeout(()=>b.textContent='Copiar cita',1800);return}
-  if(a==='ref'){showView('ref');busca='';document.getElementById('q').value='';abertos.add(f.ref);renderRefs();const r=document.querySelector('.card[data-id="'+CSS.escape(f.ref)+'"]');if(r)verAlvo(r);return}
+  if(a==='ref'){showView('ref');busca='';document.getElementById('q').value='';abertos.add(f.ref);renderRefs();const r=document.querySelector('.card[data-id="'+CSS.escape(f.ref)+'"]');if(r){verAlvo(r);marcaChegada(r)}return}
   if(a==='edit'){FEDIT=f.id;renderFigs();return}
   if(a==='cancel'){FEDIT=null;renderFigs();return}
   if(a==='up'||a==='down'){const g=FIGS.filter(x=>catOf(x)===catOf(f)).sort((x,y)=>(x.ordem??99)-(y.ordem??99)||String(x.titulo).localeCompare(y.titulo));const i=g.indexOf(f),j=a==='up'?i-1:i+1;if(j<0||j>=g.length)return;
@@ -2352,7 +2397,7 @@ function render(){mkLayer.clearLayers();const box=document.getElementById('mk-li
     l.bindTooltip(esc(TT.k(m.tipo))+(m.local?' · “'+esc(m.local)+'”':'')+(m.nota?' — '+esc(m.nota):'')).addTo(mkLayer);
     const d=document.createElement('div');d.className='item';
     d.innerHTML='<div class="row"><span class="nm" tabindex="0" role="button">'+esc(TT.k(m.tipo))+'</span><span class="chip">'+esc(TT.k(m.geom))+'</span>'+(m.altitude!=null?'<span class="note">≈ '+fmt(m.altitude)+' m</span>':'')+'</div>'+(m.local?'<div class="txt">Nombre local: <b>'+esc(m.local)+'</b>'+(m.quem?' <span class="note">('+esc(m.quem)+')</span>':'')+'</div>':'')+(m.nota?'<div class="txt">'+esc(m.nota)+'</div>':'')+(m.rel?'<div class="note">corresponde a: '+esc(relNome(m.rel))+'</div>':'');
-    d.querySelector('.nm').onclick=()=>map.fitBounds(L.latLngBounds(ll),{maxZoom:19});
+    d.querySelector('.nm').onclick=()=>voo(map,L.latLngBounds(ll),{maxZoom:19},null,true);
     const del=document.createElement('button');del.className='btn';del.textContent='Borrar';del.type='button';
     del.onclick=()=>{if(del.dataset.c){apagar(m);return}del.dataset.c=1;del.textContent='Confirmar eliminación';setTimeout(()=>{delete del.dataset.c;del.textContent='Borrar'},4000)};
     d.appendChild(del);box.appendChild(d)})}
@@ -2420,7 +2465,7 @@ function renderTrama(){const box=document.getElementById('trama-fios');if(!box||
   box.addEventListener('click',e=>{const b=e.target.closest('.fio');if(!b)return;tip.hidden=true;TLSEL=TLSEL===b.dataset.tid?null:b.dataset.tid;TLF='';
     document.querySelectorAll('#tl-filt [data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===''));
     showView('tempo');renderTrama();if(CARTAREF&&TLSEL)CARTAREF.rota('mencion',TLSEL);const li=document.querySelector('#tl-list li[data-id="'+CSS.escape(TLSEL)+'"]');
-    if(li&&TLSEL)verAlvo(li)});
+    if(li&&TLSEL){verAlvo(li);marcaChegada(li)}});
   let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(renderTrama,120)})})();
 function tlLugar(e){const ks=(e.lugares||[]).filter(k=>LUGK[canon(k)]);if(!ks.length)return '';const f=ks.find(k=>canon(k)[0]==='f');
   return f?'<div><button class="btn on" type="button" data-irf="'+esc(canon(f).slice(2))+'">Ver en el mapa: '+esc(lugNome(canon(f)))+'</button></div>':'<div><button class="btn on" type="button" data-ficha="'+esc(ks[0])+'">Abrir el lugar: '+esc(lugNome(canon(ks[0])))+'</button></div>'}
@@ -2752,7 +2797,7 @@ const CARTA=(function(){
     if(k==='link'){copia(link(),b,L3({pt:'Link copiado',es:'Enlace copiado',en:'Link copied'}));return}
     if(k==='ref'){fecharLb();abrirFonte(f.ref);return}
     if(k==='lug'){fecharLb();abrirFicha(f.lugar);return}
-    if(k==='map'){fecharLb();showView('map');if(f.lat!=null){if(!map.hasLayer(fotosL)){fotosL.addTo(map);syncOvl()}map.setView([f.lat,f.lng],18)}else{const lk=canon(f.lugar);if(lk&&lk[0]==='f'){const t=document.querySelector('.nm[data-f="'+lk.slice(2)+'"]');t&&setTimeout(()=>t.click(),80)}}return}
+    if(k==='map'){fecharLb();showView('map');if(f.lat!=null){if(!map.hasLayer(fotosL)){fotosL.addTo(map);syncOvl()}voo(map,[f.lat,f.lng],18,null,true)}else{const lk=canon(f.lugar);if(lk&&lk[0]==='f'){const t=document.querySelector('.nm[data-f="'+lk.slice(2)+'"]');t&&setTimeout(()=>t.click(),80)}}return}
     if(k==='cmp'){const box=document.getElementById('lb-esc-box');if(box.innerHTML){box.innerHTML='';return}
       const ks=f.lugar?chavesDe(canon(f.lugar)):[];let cand=FIGS.filter(x=>x!==f&&ks.length&&ks.includes(x.lugar));if(cand.length<4)cand=cand.concat(FIGS.filter(x=>x!==f&&!cand.includes(x)&&catOf(x)===catOf(f)));if(cand.length<4)cand=cand.concat(ordemGlobal().filter(x=>x!==f&&!cand.includes(x)).slice(0,40));
       box.innerHTML='<p class="lb-ok">'+L3({pt:'Escolha a outra figura (primeiro as do mesmo lugar):',es:'Elija la otra figura (primero las del mismo lugar):',en:'Choose the other figure (same place first):'})+'</p><div class="lb-esc">'+cand.slice(0,60).map(x=>'<button type="button" data-cmp="'+esc(x.id)+'" title="'+esc(x.titulo)+'">'+TT.th(x,figSrc(x))+'</button>').join('')+'</div>';return}});
@@ -2773,7 +2818,7 @@ const CARTA=(function(){
     if(tipo==='lugar'&&id){abrirFicha(id);return}
     if(tipo==='foto'&&id){showView('fig');espera(()=>FIGS.some(f=>f.id===id),()=>{const f=FIGS.find(x=>x.id===id);abrirLb(f,ordemGlobal())});return}
     if(tipo==='fuente'&&id){showView('ref');espera(()=>REFS.some(r=>r.id===id),()=>abrirFonte(id));return}
-    if(tipo==='mencion'&&id){showView('tempo');espera(()=>TL.some(x=>x.id===id),()=>{TLSEL=id;rota('mencion',id);renderTL();renderTrama();const li=document.querySelector('#tl-list li[data-id="'+CSS.escape(id)+'"]');if(li)verAlvo(li)});return}
+    if(tipo==='mencion'&&id){showView('tempo');espera(()=>TL.some(x=>x.id===id),()=>{TLSEL=id;rota('mencion',id);renderTL();renderTrama();const li=document.querySelector('#tl-list li[data-id="'+CSS.escape(id)+'"]');if(li){verAlvo(li);marcaChegada(li)}});return}
     if(HV[tipo]){showView(HV[tipo]);return}
     showView('portada')}
   return {rota,vista,lb,fechouLb,inicio,portada,num}
@@ -2797,6 +2842,21 @@ async function useDB(){const v=await useDBvivo();if(v)return v;if(!SNAPDB)return
 const SEMBASE=()=>!SNAPDB&&(!window.claude||!claude.use);
 let CARTAREF=null;
 /* rola até uma entrada: centraliza se couber; se for mais alta que a tela, mostra o começo logo abaixo da barra */
+/* ---------- movimento (2026-12-12): folha, voo ao lugar, marca de chegada ---------- */
+const CALMO=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;let VISTA_ANT=null;
+function marcaChegada(el){if(!el)return;el.classList.remove('chega');void el.offsetWidth;el.classList.add('chega');setTimeout(()=>el.classList.remove('chega'),1900)}
+function pulso(m,ll){if(!window.L||!m)return;const k=L.marker(ll,{icon:L.divIcon({className:'tt-pulso',html:'<i></i><i></i>',iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(m);setTimeout(()=>{try{m.removeLayer(k)}catch(e){}},2300)}
+/* voo(m, alvo, opções, depois, pulsar): alvo é [lat,lng] (opções = zoom) ou LatLngBounds (opções = fitBounds). */
+function voo(m,alvo,o,depois,pulsar){
+  const ehB=!!(alvo&&alvo.getCenter),para=ehB?alvo.getCenter():L.latLng(alvo);let feito=false;
+  const fim=()=>{if(feito)return;feito=true;if(pulsar)pulso(m,para);depois&&depois()};
+  setTimeout(()=>{m.invalidateSize();
+    const z=ehB?Math.min(m.getBoundsZoom(alvo,false,L.point((o&&o.padding)||[0,0]).multiplyBy(2)),(o&&o.maxZoom)||99):o;
+    const px=m.latLngToContainerPoint(para).distanceTo(m.latLngToContainerPoint(m.getCenter()));
+    if(CALMO()||(px<4&&Math.abs(z-m.getZoom())<.05)){ehB?m.fitBounds(alvo,Object.assign({},o,{animate:false})):m.setView(para,z,{animate:false});fim();return}
+    const km=m.getCenter().distanceTo(para)/1000,dz=Math.abs(z-m.getZoom()),dur=Math.min(1.9,.75+km*.1+dz*.06);
+    m.once('moveend',fim);setTimeout(fim,dur*1000+700);
+    if(px<4)m.setView(para,z,{animate:true});else m.flyTo(para,z,{duration:dur})},40)}
 function verAlvo(el){const topo=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--aba'))||66)+16;const alto=el.getBoundingClientRect().height>innerHeight-topo-40;if(alto)window.scrollTo({top:scrollY+el.getBoundingClientRect().top-topo});else el.scrollIntoView({block:'center'})}
 
 const D=TT.D;
@@ -2932,18 +2992,18 @@ function tab(id){document.querySelectorAll('.tabs button').forEach(b=>{const on=
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.p));
 document.addEventListener('click',e=>{
   const cp=e.target.closest('[data-copy]');if(cp){copiar(cp);return}
-  const vd=e.target.closest('[data-vid]');if(vd){const i=+vd.dataset.vid,g=VIDS[i];showView('map');if(!map.hasLayer(vidsL)){vidsL.addTo(map);const t=document.querySelector('[data-b=vd]');t&&t.setAttribute('aria-pressed','true')}map.setView([g[0],g[1]],18);setTimeout(()=>VMK[i].openPopup(),300);return}
+  const vd=e.target.closest('[data-vid]');if(vd){const i=+vd.dataset.vid,g=VIDS[i];showView('map');if(!map.hasLayer(vidsL)){vidsL.addTo(map);const t=document.querySelector('[data-b=vd]');t&&t.setAttribute('aria-pressed','true')}voo(map,[g[0],g[1]],18,()=>VMK[i].openPopup(),true);return}
   const fi=e.target.closest('[data-ficha]');if(fi){abrirFicha(fi.dataset.ficha);return}
   const r=e.target.closest('.ref[data-src]');if(r){abrirFonte(r.dataset.src);return}
   const om=e.target.closest('.ordm [data-m]');if(om){modoRef=om.dataset.m;document.querySelectorAll('.ordm [data-m]').forEach(x=>x.setAttribute('aria-pressed',x===om));renderRefs();return}
   const fg=e.target.closest('[data-fig]');if(fg){const f=FIGS.find(x=>x.id===fg.dataset.fig);if(f)abrirLb(f,FIGS.filter(x=>chavesDe(FICHA).includes(x.lugar)).sort((a,b)=>(a.ordem||0)-(b.ordem||0)));return}
   const mk=e.target.closest('[data-irmk]');if(mk){showView('map');tab('mk');return}
   const zb=e.target.closest('[data-zona]');if(zb){showView('map');tab('ed');const x=D.sem[+zb.dataset.zona],bb=L.latLngBounds([]);x.zonas.forEach(z=>bb.extend(L.latLng(z.c[1],z.c[0]).toBounds(z.r*2.4)));
-    if(!map.hasLayer(zonas)){zonas.addTo(map);syncOvl()}map.fitBounds(bb,{maxZoom:18,padding:[40,40]});return}
+    if(!map.hasLayer(zonas)){zonas.addTo(map);syncOvl()}voo(map,bb,{maxZoom:18,padding:[40,40]},null,true);return}
   const ir=e.target.closest('[data-irf]');if(ir){showView('map');tab('ed');const t=document.querySelector('.nm[data-f="'+ir.dataset.irf+'"]');t&&setTimeout(()=>t.click(),60);return}
   const fc=e.target.closest('[data-foco]');if(fc){focar(+fc.dataset.foco);return}
   const n=e.target.closest('.nm[data-f]');if(n){const g=lyr[n.dataset.f],fe=D.feicoes.find(x=>x.id===n.dataset.f);
-    if(!visivel(fe)){foco=null;onPor[fe.por]=true;if(fe.tipo==='limite')onLim=true;else onG[T2G[fe.tipo]]=true;refresh()}map.fitBounds(g.getBounds(),{maxZoom:18,padding:[40,40]});g.openPopup&&g.eachLayer(l=>l.openPopup());return}
+    if(!visivel(fe)){foco=null;onPor[fe.por]=true;if(fe.tipo==='limite')onLim=true;else onG[T2G[fe.tipo]]=true;refresh()}voo(map,g.getBounds(),{maxZoom:18,padding:[40,40]},()=>{g.openPopup&&g.eachLayer(l=>l.openPopup())},true);return}
   const al=e.target.closest('[data-all]');if(al){tudo(al.dataset.all==='1');return}
   const b=e.target.closest('[data-b]');if(b){if(['sat','rel','none'].includes(b.dataset.b)){setBase(b.dataset.b);return}const on=b.getAttribute('aria-pressed')!=='true';
     if(b.dataset.b==='cv'){b.setAttribute('aria-pressed',on);on?curvas.addTo(map):map.removeLayer(curvas);return}
@@ -2966,7 +3026,7 @@ function enquadrar(){if(!FMAP||!FMG)return;const el=document.getElementById('fma
   else FMG.eachLayer(x=>{if(x.getBounds)bb.extend(x.getBounds());else if(x.getLatLng)bb.extend(x.getLatLng().toBounds(60))});
   if(!bb.isValid())return;
   let ll=bb;if(l&&l.k!=='sitio'){const c=bb.getCenter(),d=Math.max(c.distanceTo(bb.getNorthEast()),70);ll=c.toBounds(d*2.4)}
-  FMAP.fitBounds(ll,{maxZoom:l&&l.k==='sitio'?16:18.5,padding:[24,24],animate:false})}
+  const fo={maxZoom:l&&l.k==='sitio'?16:18.5,padding:[24,24]};if(FMAP._tt&&FMAP.getContainer().offsetWidth&&!CALMO())voo(FMAP,ll,fo,null,false);else FMAP.fitBounds(ll,Object.assign({animate:false},fo));FMAP._tt=1}
 function copiar(cp){const t=cp.dataset.copy,ok=()=>{cp.textContent='copiado';setTimeout(()=>cp.textContent='copiar caminho',1500)},falha=()=>{cp.textContent=t;cp.style.userSelect='all'};
   try{navigator.clipboard.writeText(t).then(ok,falha)}catch(err){falha()}}
 /* abrir no Mac: servidor local "tarmatambo" (abridor.py) via app desktop do Claude */
@@ -3075,6 +3135,7 @@ function showView(v){
   if(v!=='lug')TRF=null;if(v!=='tempo')TLSEL=null;
   document.querySelectorAll('nav.top button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  {const nova=document.getElementById('v-'+v);if(nova&&VISTA_ANT&&VISTA_ANT!==v){nova.classList.remove('folha-entra');void nova.offsetWidth;nova.classList.add('folha-entra');nova.addEventListener('animationend',()=>nova.classList.remove('folha-entra'),{once:true})}VISTA_ANT=v}
   document.getElementById('coord').hidden=v!=='map';document.body.dataset.vista=v;
   if(v==='map'){document.querySelector('.page').style.height=innerWidth>760?'100dvh':'';map.invalidateSize();setTimeout(()=>{map.invalidateSize();if(!window.__enq){window.__enq=1;map.setZoom(map.getBoundsZoom(META.ge,true),{animate:false})}},0)}
   else document.querySelector('.page').style.height='';
@@ -3085,7 +3146,7 @@ function showView(v){
   if(v!=='portada')try{localStorage.setItem('tt_view',v)}catch(e){}
   if(CARTAREF)CARTAREF.vista(v);
 }
-document.querySelectorAll('nav.top button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
+document.querySelectorAll('nav.top button').forEach(b=>b.onclick=()=>{const v0=VISTA_ANT;showView(b.dataset.v);if(v0!==b.dataset.v)window.scrollTo(0,0)});
 addEventListener('resize',()=>{if(!document.getElementById('v-map').hidden){document.querySelector('.page').style.height=innerWidth>760?'100dvh':'';map.invalidateSize()}});
 
 
@@ -3245,7 +3306,7 @@ fl.addEventListener('click',async e=>{
   if(a==='ck'){toggleSel(f.id);return}
   if(a==='open'){if(FSELMODE){toggleSel(f.id);return}const byId=new Map(FIGS.map(x=>[x.id,x]));const ordem=[...fl.querySelectorAll('.fig[data-id]')].map(x=>byId.get(x.dataset.id)).filter(Boolean);abrirLb(f,ordem.length?ordem:visiveis());return}
   if(a==='cite'){const txt=(f.citacao||f.titulo);try{await navigator.clipboard.writeText(txt);b.textContent='Copiado'}catch(err){b.textContent='Selecione o texto'};setTimeout(()=>b.textContent='Copiar citação',1800);return}
-  if(a==='ref'){showView('ref');busca='';document.getElementById('q').value='';abertos.add(f.ref);renderRefs();const r=document.querySelector('.card[data-id="'+CSS.escape(f.ref)+'"]');if(r)verAlvo(r);return}
+  if(a==='ref'){showView('ref');busca='';document.getElementById('q').value='';abertos.add(f.ref);renderRefs();const r=document.querySelector('.card[data-id="'+CSS.escape(f.ref)+'"]');if(r){verAlvo(r);marcaChegada(r)}return}
   if(a==='edit'){FEDIT=f.id;renderFigs();return}
   if(a==='cancel'){FEDIT=null;renderFigs();return}
   if(a==='up'||a==='down'){const g=FIGS.filter(x=>catOf(x)===catOf(f)).sort((x,y)=>(x.ordem??99)-(y.ordem??99)||String(x.titulo).localeCompare(y.titulo));const i=g.indexOf(f),j=a==='up'?i-1:i+1;if(j<0||j>=g.length)return;
@@ -3304,7 +3365,7 @@ function render(){mkLayer.clearLayers();const box=document.getElementById('mk-li
     l.bindTooltip(esc(TT.k(m.tipo))+(m.local?' · “'+esc(m.local)+'”':'')+(m.nota?' — '+esc(m.nota):'')).addTo(mkLayer);
     const d=document.createElement('div');d.className='item';
     d.innerHTML='<div class="row"><span class="nm" tabindex="0" role="button">'+esc(TT.k(m.tipo))+'</span><span class="chip">'+esc(TT.k(m.geom))+'</span>'+(m.altitude!=null?'<span class="note">≈ '+fmt(m.altitude)+' m</span>':'')+'</div>'+(m.local?'<div class="txt">Nome local: <b>'+esc(m.local)+'</b>'+(m.quem?' <span class="note">('+esc(m.quem)+')</span>':'')+'</div>':'')+(m.nota?'<div class="txt">'+esc(m.nota)+'</div>':'')+(m.rel?'<div class="note">corresponde a: '+esc(relNome(m.rel))+'</div>':'');
-    d.querySelector('.nm').onclick=()=>map.fitBounds(L.latLngBounds(ll),{maxZoom:19});
+    d.querySelector('.nm').onclick=()=>voo(map,L.latLngBounds(ll),{maxZoom:19},null,true);
     const del=document.createElement('button');del.className='btn';del.textContent='Apagar';del.type='button';
     del.onclick=()=>{if(del.dataset.c){apagar(m);return}del.dataset.c=1;del.textContent='Confirmar exclusão';setTimeout(()=>{delete del.dataset.c;del.textContent='Apagar'},4000)};
     d.appendChild(del);box.appendChild(d)})}
@@ -3372,7 +3433,7 @@ function renderTrama(){const box=document.getElementById('trama-fios');if(!box||
   box.addEventListener('click',e=>{const b=e.target.closest('.fio');if(!b)return;tip.hidden=true;TLSEL=TLSEL===b.dataset.tid?null:b.dataset.tid;TLF='';
     document.querySelectorAll('#tl-filt [data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===''));
     showView('tempo');renderTrama();if(CARTAREF&&TLSEL)CARTAREF.rota('mencion',TLSEL);const li=document.querySelector('#tl-list li[data-id="'+CSS.escape(TLSEL)+'"]');
-    if(li&&TLSEL)verAlvo(li)});
+    if(li&&TLSEL){verAlvo(li);marcaChegada(li)}});
   let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(renderTrama,120)})})();
 function tlLugar(e){const ks=(e.lugares||[]).filter(k=>LUGK[canon(k)]);if(!ks.length)return '';const f=ks.find(k=>canon(k)[0]==='f');
   return f?'<div><button class="btn on" type="button" data-irf="'+esc(canon(f).slice(2))+'">Ver no mapa: '+esc(lugNome(canon(f)))+'</button></div>':'<div><button class="btn on" type="button" data-ficha="'+esc(ks[0])+'">Abrir o lugar: '+esc(lugNome(canon(ks[0])))+'</button></div>'}
@@ -3704,7 +3765,7 @@ const CARTA=(function(){
     if(k==='link'){copia(link(),b,L3({pt:'Link copiado',es:'Enlace copiado',en:'Link copied'}));return}
     if(k==='ref'){fecharLb();abrirFonte(f.ref);return}
     if(k==='lug'){fecharLb();abrirFicha(f.lugar);return}
-    if(k==='map'){fecharLb();showView('map');if(f.lat!=null){if(!map.hasLayer(fotosL)){fotosL.addTo(map);syncOvl()}map.setView([f.lat,f.lng],18)}else{const lk=canon(f.lugar);if(lk&&lk[0]==='f'){const t=document.querySelector('.nm[data-f="'+lk.slice(2)+'"]');t&&setTimeout(()=>t.click(),80)}}return}
+    if(k==='map'){fecharLb();showView('map');if(f.lat!=null){if(!map.hasLayer(fotosL)){fotosL.addTo(map);syncOvl()}voo(map,[f.lat,f.lng],18,null,true)}else{const lk=canon(f.lugar);if(lk&&lk[0]==='f'){const t=document.querySelector('.nm[data-f="'+lk.slice(2)+'"]');t&&setTimeout(()=>t.click(),80)}}return}
     if(k==='cmp'){const box=document.getElementById('lb-esc-box');if(box.innerHTML){box.innerHTML='';return}
       const ks=f.lugar?chavesDe(canon(f.lugar)):[];let cand=FIGS.filter(x=>x!==f&&ks.length&&ks.includes(x.lugar));if(cand.length<4)cand=cand.concat(FIGS.filter(x=>x!==f&&!cand.includes(x)&&catOf(x)===catOf(f)));if(cand.length<4)cand=cand.concat(ordemGlobal().filter(x=>x!==f&&!cand.includes(x)).slice(0,40));
       box.innerHTML='<p class="lb-ok">'+L3({pt:'Escolha a outra figura (primeiro as do mesmo lugar):',es:'Elija la otra figura (primero las del mismo lugar):',en:'Choose the other figure (same place first):'})+'</p><div class="lb-esc">'+cand.slice(0,60).map(x=>'<button type="button" data-cmp="'+esc(x.id)+'" title="'+esc(x.titulo)+'">'+TT.th(x,figSrc(x))+'</button>').join('')+'</div>';return}});
@@ -3725,7 +3786,7 @@ const CARTA=(function(){
     if(tipo==='lugar'&&id){abrirFicha(id);return}
     if(tipo==='foto'&&id){showView('fig');espera(()=>FIGS.some(f=>f.id===id),()=>{const f=FIGS.find(x=>x.id===id);abrirLb(f,ordemGlobal())});return}
     if(tipo==='fuente'&&id){showView('ref');espera(()=>REFS.some(r=>r.id===id),()=>abrirFonte(id));return}
-    if(tipo==='mencion'&&id){showView('tempo');espera(()=>TL.some(x=>x.id===id),()=>{TLSEL=id;rota('mencion',id);renderTL();renderTrama();const li=document.querySelector('#tl-list li[data-id="'+CSS.escape(id)+'"]');if(li)verAlvo(li)});return}
+    if(tipo==='mencion'&&id){showView('tempo');espera(()=>TL.some(x=>x.id===id),()=>{TLSEL=id;rota('mencion',id);renderTL();renderTrama();const li=document.querySelector('#tl-list li[data-id="'+CSS.escape(id)+'"]');if(li){verAlvo(li);marcaChegada(li)}});return}
     if(HV[tipo]){showView(HV[tipo]);return}
     showView('portada')}
   return {rota,vista,lb,fechouLb,inicio,portada,num}
@@ -3749,6 +3810,21 @@ async function useDB(){const v=await useDBvivo();if(v)return v;if(!SNAPDB)return
 const SEMBASE=()=>!SNAPDB&&(!window.claude||!claude.use);
 let CARTAREF=null;
 /* rola até uma entrada: centraliza se couber; se for mais alta que a tela, mostra o começo logo abaixo da barra */
+/* ---------- movimento (2026-12-12): folha, voo ao lugar, marca de chegada ---------- */
+const CALMO=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;let VISTA_ANT=null;
+function marcaChegada(el){if(!el)return;el.classList.remove('chega');void el.offsetWidth;el.classList.add('chega');setTimeout(()=>el.classList.remove('chega'),1900)}
+function pulso(m,ll){if(!window.L||!m)return;const k=L.marker(ll,{icon:L.divIcon({className:'tt-pulso',html:'<i></i><i></i>',iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(m);setTimeout(()=>{try{m.removeLayer(k)}catch(e){}},2300)}
+/* voo(m, alvo, opções, depois, pulsar): alvo é [lat,lng] (opções = zoom) ou LatLngBounds (opções = fitBounds). */
+function voo(m,alvo,o,depois,pulsar){
+  const ehB=!!(alvo&&alvo.getCenter),para=ehB?alvo.getCenter():L.latLng(alvo);let feito=false;
+  const fim=()=>{if(feito)return;feito=true;if(pulsar)pulso(m,para);depois&&depois()};
+  setTimeout(()=>{m.invalidateSize();
+    const z=ehB?Math.min(m.getBoundsZoom(alvo,false,L.point((o&&o.padding)||[0,0]).multiplyBy(2)),(o&&o.maxZoom)||99):o;
+    const px=m.latLngToContainerPoint(para).distanceTo(m.latLngToContainerPoint(m.getCenter()));
+    if(CALMO()||(px<4&&Math.abs(z-m.getZoom())<.05)){ehB?m.fitBounds(alvo,Object.assign({},o,{animate:false})):m.setView(para,z,{animate:false});fim();return}
+    const km=m.getCenter().distanceTo(para)/1000,dz=Math.abs(z-m.getZoom()),dur=Math.min(1.9,.75+km*.1+dz*.06);
+    m.once('moveend',fim);setTimeout(fim,dur*1000+700);
+    if(px<4)m.setView(para,z,{animate:true});else m.flyTo(para,z,{duration:dur})},40)}
 function verAlvo(el){const topo=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--aba'))||66)+16;const alto=el.getBoundingClientRect().height>innerHeight-topo-40;if(alto)window.scrollTo({top:scrollY+el.getBoundingClientRect().top-topo});else el.scrollIntoView({block:'center'})}
 
 const D=TT.D;
@@ -3884,18 +3960,18 @@ function tab(id){document.querySelectorAll('.tabs button').forEach(b=>{const on=
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.p));
 document.addEventListener('click',e=>{
   const cp=e.target.closest('[data-copy]');if(cp){copiar(cp);return}
-  const vd=e.target.closest('[data-vid]');if(vd){const i=+vd.dataset.vid,g=VIDS[i];showView('map');if(!map.hasLayer(vidsL)){vidsL.addTo(map);const t=document.querySelector('[data-b=vd]');t&&t.setAttribute('aria-pressed','true')}map.setView([g[0],g[1]],18);setTimeout(()=>VMK[i].openPopup(),300);return}
+  const vd=e.target.closest('[data-vid]');if(vd){const i=+vd.dataset.vid,g=VIDS[i];showView('map');if(!map.hasLayer(vidsL)){vidsL.addTo(map);const t=document.querySelector('[data-b=vd]');t&&t.setAttribute('aria-pressed','true')}voo(map,[g[0],g[1]],18,()=>VMK[i].openPopup(),true);return}
   const fi=e.target.closest('[data-ficha]');if(fi){abrirFicha(fi.dataset.ficha);return}
   const r=e.target.closest('.ref[data-src]');if(r){abrirFonte(r.dataset.src);return}
   const om=e.target.closest('.ordm [data-m]');if(om){modoRef=om.dataset.m;document.querySelectorAll('.ordm [data-m]').forEach(x=>x.setAttribute('aria-pressed',x===om));renderRefs();return}
   const fg=e.target.closest('[data-fig]');if(fg){const f=FIGS.find(x=>x.id===fg.dataset.fig);if(f)abrirLb(f,FIGS.filter(x=>chavesDe(FICHA).includes(x.lugar)).sort((a,b)=>(a.ordem||0)-(b.ordem||0)));return}
   const mk=e.target.closest('[data-irmk]');if(mk){showView('map');tab('mk');return}
   const zb=e.target.closest('[data-zona]');if(zb){showView('map');tab('ed');const x=D.sem[+zb.dataset.zona],bb=L.latLngBounds([]);x.zonas.forEach(z=>bb.extend(L.latLng(z.c[1],z.c[0]).toBounds(z.r*2.4)));
-    if(!map.hasLayer(zonas)){zonas.addTo(map);syncOvl()}map.fitBounds(bb,{maxZoom:18,padding:[40,40]});return}
+    if(!map.hasLayer(zonas)){zonas.addTo(map);syncOvl()}voo(map,bb,{maxZoom:18,padding:[40,40]},null,true);return}
   const ir=e.target.closest('[data-irf]');if(ir){showView('map');tab('ed');const t=document.querySelector('.nm[data-f="'+ir.dataset.irf+'"]');t&&setTimeout(()=>t.click(),60);return}
   const fc=e.target.closest('[data-foco]');if(fc){focar(+fc.dataset.foco);return}
   const n=e.target.closest('.nm[data-f]');if(n){const g=lyr[n.dataset.f],fe=D.feicoes.find(x=>x.id===n.dataset.f);
-    if(!visivel(fe)){foco=null;onPor[fe.por]=true;if(fe.tipo==='limite')onLim=true;else onG[T2G[fe.tipo]]=true;refresh()}map.fitBounds(g.getBounds(),{maxZoom:18,padding:[40,40]});g.openPopup&&g.eachLayer(l=>l.openPopup());return}
+    if(!visivel(fe)){foco=null;onPor[fe.por]=true;if(fe.tipo==='limite')onLim=true;else onG[T2G[fe.tipo]]=true;refresh()}voo(map,g.getBounds(),{maxZoom:18,padding:[40,40]},()=>{g.openPopup&&g.eachLayer(l=>l.openPopup())},true);return}
   const al=e.target.closest('[data-all]');if(al){tudo(al.dataset.all==='1');return}
   const b=e.target.closest('[data-b]');if(b){if(['sat','rel','none'].includes(b.dataset.b)){setBase(b.dataset.b);return}const on=b.getAttribute('aria-pressed')!=='true';
     if(b.dataset.b==='cv'){b.setAttribute('aria-pressed',on);on?curvas.addTo(map):map.removeLayer(curvas);return}
@@ -3918,7 +3994,7 @@ function enquadrar(){if(!FMAP||!FMG)return;const el=document.getElementById('fma
   else FMG.eachLayer(x=>{if(x.getBounds)bb.extend(x.getBounds());else if(x.getLatLng)bb.extend(x.getLatLng().toBounds(60))});
   if(!bb.isValid())return;
   let ll=bb;if(l&&l.k!=='sitio'){const c=bb.getCenter(),d=Math.max(c.distanceTo(bb.getNorthEast()),70);ll=c.toBounds(d*2.4)}
-  FMAP.fitBounds(ll,{maxZoom:l&&l.k==='sitio'?16:18.5,padding:[24,24],animate:false})}
+  const fo={maxZoom:l&&l.k==='sitio'?16:18.5,padding:[24,24]};if(FMAP._tt&&FMAP.getContainer().offsetWidth&&!CALMO())voo(FMAP,ll,fo,null,false);else FMAP.fitBounds(ll,Object.assign({animate:false},fo));FMAP._tt=1}
 function copiar(cp){const t=cp.dataset.copy,ok=()=>{cp.textContent='copiado';setTimeout(()=>cp.textContent='copy path',1500)},falha=()=>{cp.textContent=t;cp.style.userSelect='all'};
   try{navigator.clipboard.writeText(t).then(ok,falha)}catch(err){falha()}}
 /* abrir no Mac: servidor local "tarmatambo" (abridor.py) via app desktop do Claude */
@@ -4027,6 +4103,7 @@ function showView(v){
   if(v!=='lug')TRF=null;if(v!=='tempo')TLSEL=null;
   document.querySelectorAll('nav.top button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  {const nova=document.getElementById('v-'+v);if(nova&&VISTA_ANT&&VISTA_ANT!==v){nova.classList.remove('folha-entra');void nova.offsetWidth;nova.classList.add('folha-entra');nova.addEventListener('animationend',()=>nova.classList.remove('folha-entra'),{once:true})}VISTA_ANT=v}
   document.getElementById('coord').hidden=v!=='map';document.body.dataset.vista=v;
   if(v==='map'){document.querySelector('.page').style.height=innerWidth>760?'100dvh':'';map.invalidateSize();setTimeout(()=>{map.invalidateSize();if(!window.__enq){window.__enq=1;map.setZoom(map.getBoundsZoom(META.ge,true),{animate:false})}},0)}
   else document.querySelector('.page').style.height='';
@@ -4037,7 +4114,7 @@ function showView(v){
   if(v!=='portada')try{localStorage.setItem('tt_view',v)}catch(e){}
   if(CARTAREF)CARTAREF.vista(v);
 }
-document.querySelectorAll('nav.top button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
+document.querySelectorAll('nav.top button').forEach(b=>b.onclick=()=>{const v0=VISTA_ANT;showView(b.dataset.v);if(v0!==b.dataset.v)window.scrollTo(0,0)});
 addEventListener('resize',()=>{if(!document.getElementById('v-map').hidden){document.querySelector('.page').style.height=innerWidth>760?'100dvh':'';map.invalidateSize()}});
 
 
@@ -4197,7 +4274,7 @@ fl.addEventListener('click',async e=>{
   if(a==='ck'){toggleSel(f.id);return}
   if(a==='open'){if(FSELMODE){toggleSel(f.id);return}const byId=new Map(FIGS.map(x=>[x.id,x]));const ordem=[...fl.querySelectorAll('.fig[data-id]')].map(x=>byId.get(x.dataset.id)).filter(Boolean);abrirLb(f,ordem.length?ordem:visiveis());return}
   if(a==='cite'){const txt=(f.citacao||f.titulo);try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(err){b.textContent='Select the text'};setTimeout(()=>b.textContent='Copy citation',1800);return}
-  if(a==='ref'){showView('ref');busca='';document.getElementById('q').value='';abertos.add(f.ref);renderRefs();const r=document.querySelector('.card[data-id="'+CSS.escape(f.ref)+'"]');if(r)verAlvo(r);return}
+  if(a==='ref'){showView('ref');busca='';document.getElementById('q').value='';abertos.add(f.ref);renderRefs();const r=document.querySelector('.card[data-id="'+CSS.escape(f.ref)+'"]');if(r){verAlvo(r);marcaChegada(r)}return}
   if(a==='edit'){FEDIT=f.id;renderFigs();return}
   if(a==='cancel'){FEDIT=null;renderFigs();return}
   if(a==='up'||a==='down'){const g=FIGS.filter(x=>catOf(x)===catOf(f)).sort((x,y)=>(x.ordem??99)-(y.ordem??99)||String(x.titulo).localeCompare(y.titulo));const i=g.indexOf(f),j=a==='up'?i-1:i+1;if(j<0||j>=g.length)return;
@@ -4256,7 +4333,7 @@ function render(){mkLayer.clearLayers();const box=document.getElementById('mk-li
     l.bindTooltip(esc(TT.k(m.tipo))+(m.local?' · “'+esc(m.local)+'”':'')+(m.nota?' — '+esc(m.nota):'')).addTo(mkLayer);
     const d=document.createElement('div');d.className='item';
     d.innerHTML='<div class="row"><span class="nm" tabindex="0" role="button">'+esc(TT.k(m.tipo))+'</span><span class="chip">'+esc(TT.k(m.geom))+'</span>'+(m.altitude!=null?'<span class="note">≈ '+fmt(m.altitude)+' m</span>':'')+'</div>'+(m.local?'<div class="txt">Local name: <b>'+esc(m.local)+'</b>'+(m.quem?' <span class="note">('+esc(m.quem)+')</span>':'')+'</div>':'')+(m.nota?'<div class="txt">'+esc(m.nota)+'</div>':'')+(m.rel?'<div class="note">matches: '+esc(relNome(m.rel))+'</div>':'');
-    d.querySelector('.nm').onclick=()=>map.fitBounds(L.latLngBounds(ll),{maxZoom:19});
+    d.querySelector('.nm').onclick=()=>voo(map,L.latLngBounds(ll),{maxZoom:19},null,true);
     const del=document.createElement('button');del.className='btn';del.textContent='Delete';del.type='button';
     del.onclick=()=>{if(del.dataset.c){apagar(m);return}del.dataset.c=1;del.textContent='Confirm deletion';setTimeout(()=>{delete del.dataset.c;del.textContent='Delete'},4000)};
     d.appendChild(del);box.appendChild(d)})}
@@ -4324,7 +4401,7 @@ function renderTrama(){const box=document.getElementById('trama-fios');if(!box||
   box.addEventListener('click',e=>{const b=e.target.closest('.fio');if(!b)return;tip.hidden=true;TLSEL=TLSEL===b.dataset.tid?null:b.dataset.tid;TLF='';
     document.querySelectorAll('#tl-filt [data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===''));
     showView('tempo');renderTrama();if(CARTAREF&&TLSEL)CARTAREF.rota('mencion',TLSEL);const li=document.querySelector('#tl-list li[data-id="'+CSS.escape(TLSEL)+'"]');
-    if(li&&TLSEL)verAlvo(li)});
+    if(li&&TLSEL){verAlvo(li);marcaChegada(li)}});
   let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(renderTrama,120)})})();
 function tlLugar(e){const ks=(e.lugares||[]).filter(k=>LUGK[canon(k)]);if(!ks.length)return '';const f=ks.find(k=>canon(k)[0]==='f');
   return f?'<div><button class="btn on" type="button" data-irf="'+esc(canon(f).slice(2))+'">Show on the map: '+esc(lugNome(canon(f)))+'</button></div>':'<div><button class="btn on" type="button" data-ficha="'+esc(ks[0])+'">Open the place: '+esc(lugNome(canon(ks[0])))+'</button></div>'}
@@ -4656,7 +4733,7 @@ const CARTA=(function(){
     if(k==='link'){copia(link(),b,L3({pt:'Link copiado',es:'Enlace copiado',en:'Link copied'}));return}
     if(k==='ref'){fecharLb();abrirFonte(f.ref);return}
     if(k==='lug'){fecharLb();abrirFicha(f.lugar);return}
-    if(k==='map'){fecharLb();showView('map');if(f.lat!=null){if(!map.hasLayer(fotosL)){fotosL.addTo(map);syncOvl()}map.setView([f.lat,f.lng],18)}else{const lk=canon(f.lugar);if(lk&&lk[0]==='f'){const t=document.querySelector('.nm[data-f="'+lk.slice(2)+'"]');t&&setTimeout(()=>t.click(),80)}}return}
+    if(k==='map'){fecharLb();showView('map');if(f.lat!=null){if(!map.hasLayer(fotosL)){fotosL.addTo(map);syncOvl()}voo(map,[f.lat,f.lng],18,null,true)}else{const lk=canon(f.lugar);if(lk&&lk[0]==='f'){const t=document.querySelector('.nm[data-f="'+lk.slice(2)+'"]');t&&setTimeout(()=>t.click(),80)}}return}
     if(k==='cmp'){const box=document.getElementById('lb-esc-box');if(box.innerHTML){box.innerHTML='';return}
       const ks=f.lugar?chavesDe(canon(f.lugar)):[];let cand=FIGS.filter(x=>x!==f&&ks.length&&ks.includes(x.lugar));if(cand.length<4)cand=cand.concat(FIGS.filter(x=>x!==f&&!cand.includes(x)&&catOf(x)===catOf(f)));if(cand.length<4)cand=cand.concat(ordemGlobal().filter(x=>x!==f&&!cand.includes(x)).slice(0,40));
       box.innerHTML='<p class="lb-ok">'+L3({pt:'Escolha a outra figura (primeiro as do mesmo lugar):',es:'Elija la otra figura (primero las del mismo lugar):',en:'Choose the other figure (same place first):'})+'</p><div class="lb-esc">'+cand.slice(0,60).map(x=>'<button type="button" data-cmp="'+esc(x.id)+'" title="'+esc(x.titulo)+'">'+TT.th(x,figSrc(x))+'</button>').join('')+'</div>';return}});
@@ -4677,7 +4754,7 @@ const CARTA=(function(){
     if(tipo==='lugar'&&id){abrirFicha(id);return}
     if(tipo==='foto'&&id){showView('fig');espera(()=>FIGS.some(f=>f.id===id),()=>{const f=FIGS.find(x=>x.id===id);abrirLb(f,ordemGlobal())});return}
     if(tipo==='fuente'&&id){showView('ref');espera(()=>REFS.some(r=>r.id===id),()=>abrirFonte(id));return}
-    if(tipo==='mencion'&&id){showView('tempo');espera(()=>TL.some(x=>x.id===id),()=>{TLSEL=id;rota('mencion',id);renderTL();renderTrama();const li=document.querySelector('#tl-list li[data-id="'+CSS.escape(id)+'"]');if(li)verAlvo(li)});return}
+    if(tipo==='mencion'&&id){showView('tempo');espera(()=>TL.some(x=>x.id===id),()=>{TLSEL=id;rota('mencion',id);renderTL();renderTrama();const li=document.querySelector('#tl-list li[data-id="'+CSS.escape(id)+'"]');if(li){verAlvo(li);marcaChegada(li)}});return}
     if(HV[tipo]){showView(HV[tipo]);return}
     showView('portada')}
   return {rota,vista,lb,fechouLb,inicio,portada,num}
